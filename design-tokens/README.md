@@ -1,0 +1,33 @@
+# Quasar Design Tokens (DTCG)
+
+Design tokens in the [W3C DTCG format](https://www.designtokens.org/tr/2025.10/format/)
+(2025.10), generated from `ui/src/css/variables.sass` plus the CSS custom
+properties in `ui/src/css/core/colors.sass` / `core/dark.sass`.
+
+```bash
+pnpm install                     # provides sass-embedded via ui
+node design-tokens/build.mjs     # regenerates all files below
+```
+
+The generated JSON is never edited by hand; change the Sass variables (or the
+generator) and rebuild.
+
+## Files
+
+| File | Content | Use it with |
+| --- | --- | --- |
+| `quasar.tokens.json` | Everything: colors, spacing, gutters, breakpoints, z-index, radius, fonts, **typography**, **shadow** (light/dark, down/up, 0–24), **transition**/easing, component tokens. Aliases (`{color.brand.primary}`) are kept. | Tokens Studio, Terrazzo, Style Dictionary, other DTCG tools |
+| `figma/primitives.tokens.json` | Color, dimension and number tokens only (no composites) | Figma → Variables → Import, collection "Primitives" |
+| `figma/components.tokens.json` | Component tokens (`$button-*`, `$table-*`, …), aliases resolved | Figma import, collection "Components" |
+| `figma/theme.light.tokens.json`, `figma/theme.dark.tokens.json` | Semantic colors (page/surface background, text, separator, table states, shadow colors) | Figma import, collection "Theme" with the two files as modes *Light* and *Dark* |
+
+## Conventions
+
+- All sizes are `px` (`rem` × 16), since Figma variables only understand px.
+  Letter spacing given in `em` is converted using the matching font size.
+- Typography `lineHeight` is a unitless multiplier (Quasar's rem line heights ÷ font size).
+- Shadow colors mirror `--q-shadow-{umbra,penumbra,ambient,inset,layout}`
+  (20 / 14 / 12 / 70 / 24 % of `$shadow-color`, `$dark-shadow-color` in dark mode).
+- `$extensions["com.quasar.source"]` names the originating Sass variable / CSS property.
+- Variables with values relative to their context (`em`, `%`, `vw`/`vh`,
+  CSS keywords) are not exported; `build.mjs` prints the list.
