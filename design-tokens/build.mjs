@@ -139,7 +139,6 @@ function add (path, sassName, t) {
   if (sassName !== null) paths[ sassName ] = path
 }
 
-tree.$description = 'Quasar Framework design tokens, generated from ui/src/css/variables.sass by design-tokens/build.mjs. Sizes in px (1rem = 16px).'
 
 // -- colors -----------------------------------------------------------------
 
@@ -444,7 +443,124 @@ const theme = mode => {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Write
+// 5. Tokens Studio for Figma (single file, sets + themes)
+//    Tokens Studio predates the 2025.10 value objects: it wants strings
+//    ("#1976d2", "16px"), its own type names and boxShadow layers, and
+//    reads every top-level key as a token set.
+
+const cssColor = c => {
+  if (typeof c === 'string') return c // alias
+  if (c.alpha === undefined) return c.hex
+  const [ r, g, b ] = c.components.map(n => Math.round(n * 255))
+  return `rgba(${ r }, ${ g }, ${ b }, ${ c.alpha })`
+}
+const cssDim = d => (typeof d === 'string' ? d : `${ d.value }${ d.unit }`)
+const percent = n => `${ round(n * 100, 2) }%`
+const weightNames = { 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold', 900: 'Black' }
+
+// shadows & shadow colors become mode-agnostic; the theme set decides
+const tsAlias = v => v
+  .replace(/^\{shadow\.(light|dark)\.(down|up)\.(\d+)\}$/, '{elevation.$2.$3}')
+  .replace(/^\{shadow\.(light|dark)\.([\w-]+)\}$/, '{elevation.$2}')
+  .replace(/^\{color\.shadow\.(light|dark)\.([\w-]+)\}$/, '{theme.shadow.$2}')
+
+function tsDimensionType (path) {
+  if (/(^|\.)font-size|\.size\./.test(path) || /font-size$|fontsize$/.test(path)) return 'fontSizes'
+  if (/letter-spacing/.test(path)) return 'letterSpacing'
+  if (/line-height/.test(path)) return 'lineHeights'
+  if (/radius/.test(path)) return 'borderRadius'
+  if (/^spacing\.|^gutter\.|padding|gutter|distance/.test(path)) return 'spacing'
+  if (/^breakpoint\.|height|width|size|top/.test(path)) return 'sizing'
+  return 'dimension'
+}
+
+function tsToken (t, path) {
+  const v = t.$value
+  const out = (type, value) => {
+    const n = { $type: type, $value: value }
+    if (t.$description) n.$description = t.$description
+    return n
+  }
+  const isAlias = typeof v === 'string' && v.startsWith('{')
+  switch (t.$type) {
+    case 'color': return out('color', isAlias ? tsAlias(v) : cssColor(v))
+    case 'dimension': return out(tsDimensionType(path), isAlias ? v : cssDim(v))
+    case 'number':
+      if (/line-height/.test(path)) return out('lineHeights', isAlias ? v : percent(v))
+      return out('number', v)
+    case 'fontWeight': return out('fontWeights', isAlias ? v : (weightNames[ v ] ?? String(v)))
+    case 'fontFamily': {
+      const n = out('fontFamilies', v[ 0 ])
+      n.$description = `CSS stack: ${ v.join(', ') }`
+      return n
+    }
+    case 'typography': return out('typography', { ...v })
+    case 'shadow': {
+      if (isAlias) return out('boxShadow', tsAlias(v))
+      return out('boxShadow', v.map(l => ({
+        x: cssDim(l.offsetX),
+        y: cssDim(l.offsetY),
+        blur: cssDim(l.blur),
+        spread: cssDim(l.spread),
+        color: tsAlias(cssColor(l.color)),
+        type: l.inset ? 'innerShadow' : 'dropShadow'
+      })))
+    }
+    case 'border': return out('border', { color: cssColor(v.color), width: cssDim(v.width), style: v.style })
+    case 'duration': return out('other', cssDim(v))
+    case 'cubicBezier': return out('other', `cubic-bezier(${ v.join(', ') })`)
+    case 'transition': {
+      if (isAlias) return out('other', v)
+      const bez = resolve(v.timingFunction)
+      return out('other', `${ cssDim(v.duration) } cubic-bezier(${ bez.join(', ') })`)
+    }
+  }
+  throw new Error(`no Tokens Studio mapping for ${ t.$type } (${ path })`)
+}
+
+function tsTree (srcTree, prefix = '') {
+  const out = {}
+  for (const [ k, v ] of Object.entries(srcTree)) {
+    if (k.startsWith('$')) continue
+    const path = prefix ? `${ prefix }.${ k }` : k
+    out[ k ] = v.$type !== undefined ? tsToken(v, path) : tsTree(v, path)
+  }
+  return out
+}
+
+const { shadow: shadowTree, component: componentTree, ...coreTree } = tree
+const { shadow: _modeShadowColors, ...coreColors } = coreTree.color
+const tsCore = tsTree({ ...coreTree, color: coreColors })
+
+const tsElevation = { elevation: tsTree(shadowTree.light, 'shadow.light') }
+
+const tsTheme = mode => {
+  const { color: c } = theme(mode)
+  return { theme: tsTree(c, 'theme') }
+}
+
+const tokensStudio = {
+  core: tsCore,
+  'theme/light': tsTheme('light'),
+  'theme/dark': tsTheme('dark'),
+  elevation: tsElevation,
+  components: tsTree({ component: componentTree }),
+  $themes: [ 'light', 'dark' ].map(mode => ({
+    id: mode,
+    name: mode === 'light' ? 'Light' : 'Dark',
+    group: 'Mode',
+    selectedTokenSets: {
+      core: 'enabled',
+      [ `theme/${ mode }` ]: 'enabled',
+      elevation: 'enabled',
+      components: 'enabled'
+    }
+  })),
+  $metadata: { tokenSetOrder: [ 'core', 'theme/light', 'theme/dark', 'elevation', 'components' ] }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Write
 
 const write = (file, data) => {
   const full = join(here, file)
@@ -457,4 +573,5 @@ write('figma/primitives.tokens.json', primitives)
 write('figma/components.tokens.json', components_)
 write('figma/theme.light.tokens.json', theme('light'))
 write('figma/theme.dark.tokens.json', theme('dark'))
+write('tokens-studio/quasar.tokens-studio.json', tokensStudio)
 if (skipped.length > 0) console.log(`not representable as DTCG (em/%/vw/keywords): ${ skipped.join(', ') }`)

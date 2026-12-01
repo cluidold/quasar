@@ -1,5 +1,4 @@
 {
-  "$description": "Quasar Framework design tokens, generated from ui/src/css/variables.sass by design-tokens/build.mjs. Sizes in px (1rem = 16px).",
   "color": {
     "brand": {
       "primary": {

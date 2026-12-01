@@ -16,7 +16,8 @@ generator) and rebuild.
 
 | File | Content | Use it with |
 | --- | --- | --- |
-| `quasar.tokens.json` | Everything: colors, spacing, gutters, breakpoints, z-index, radius, fonts, **typography**, **shadow** (light/dark, down/up, 0–24), **transition**/easing, component tokens. Aliases (`{color.brand.primary}`) are kept. | Tokens Studio, Terrazzo, Style Dictionary, other DTCG tools |
+| `tokens-studio/quasar.tokens-studio.json` | Everything below in Tokens Studio's own value format (`"#1976d2"`, `"16px"`, `boxShadow`, `fontWeights: "Medium"`), split into the sets `core`, `theme/light`, `theme/dark`, `elevation`, `components`, with the themes *Light* / *Dark* (group "Mode") | **Tokens Studio for Figma**: Tools → Load from file/folder or preset → File |
+| `quasar.tokens.json` | Everything, in DTCG 2025.10 value objects (Tokens Studio cannot read these): colors, spacing, gutters, breakpoints, z-index, radius, fonts, **typography**, **shadow** (light/dark, down/up, 0–24), **transition**/easing, component tokens. Aliases (`{color.brand.primary}`) are kept. | Tokens Studio, Terrazzo, Style Dictionary, other DTCG tools |
 | `figma/primitives.tokens.json` | Color, dimension and number tokens only (no composites) | Figma → Variables → Import, collection "Primitives" |
 | `figma/components.tokens.json` | Component tokens (`$button-*`, `$table-*`, …), aliases resolved | Figma import, collection "Components" |
 | `figma/theme.light.tokens.json`, `figma/theme.dark.tokens.json` | Semantic colors (page/surface background, text, separator, table states, shadow colors) | Figma import, collection "Theme" with the two files as modes *Light* and *Dark* |
