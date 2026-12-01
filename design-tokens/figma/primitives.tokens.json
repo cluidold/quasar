@@ -3674,6 +3674,32 @@
         }
       }
     },
+    "white": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": ".text-white / .bg-white"
+    },
+    "black": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$description": ".text-black / .bg-black"
+    },
     "overlay": {
       "dimmed": {
         "$type": "color",

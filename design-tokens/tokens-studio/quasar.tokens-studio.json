@@ -1323,6 +1323,16 @@
           }
         }
       },
+      "white": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": ".text-white / .bg-white"
+      },
+      "black": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": ".text-black / .bg-black"
+      },
       "overlay": {
         "dimmed": {
           "$type": "color",
@@ -3654,6 +3664,43 @@
         "push-border-radius": {
           "$type": "borderRadius",
           "$value": "7px"
+        },
+        "size": {
+          "xs": {
+            "$type": "fontSizes",
+            "$value": "8px",
+            "$description": "QBtn size=\"xs\" (font size)"
+          },
+          "sm": {
+            "$type": "fontSizes",
+            "$value": "10px",
+            "$description": "QBtn size=\"sm\" (font size)"
+          },
+          "md": {
+            "$type": "fontSizes",
+            "$value": "14px",
+            "$description": "QBtn size=\"md\" (font size)"
+          },
+          "lg": {
+            "$type": "fontSizes",
+            "$value": "20px",
+            "$description": "QBtn size=\"lg\" (font size)"
+          },
+          "xl": {
+            "$type": "fontSizes",
+            "$value": "24px",
+            "$description": "QBtn size=\"xl\" (font size)"
+          }
+        },
+        "icon-gap": {
+          "$type": "dimension",
+          "$value": "12px",
+          "$description": "QBtn icon ↔ label gap (.on-left / .on-right)"
+        },
+        "dense-icon-gap": {
+          "$type": "dimension",
+          "$value": "6px",
+          "$description": "QBtn dense icon ↔ label gap"
         }
       },
       "carousel": {

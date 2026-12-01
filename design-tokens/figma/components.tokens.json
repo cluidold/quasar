@@ -149,6 +149,64 @@
           "value": 7,
           "unit": "px"
         }
+      },
+      "size": {
+        "xs": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"xs\" (font size)"
+        },
+        "sm": {
+          "$type": "dimension",
+          "$value": {
+            "value": 10,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"sm\" (font size)"
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"md\" (font size)"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"lg\" (font size)"
+        },
+        "xl": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"xl\" (font size)"
+        }
+      },
+      "icon-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "QBtn icon ↔ label gap (.on-left / .on-right)"
+      },
+      "dense-icon-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$description": "QBtn dense icon ↔ label gap"
       }
     },
     "carousel": {

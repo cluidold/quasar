@@ -32,3 +32,22 @@ generator) and rebuild.
 - `$extensions["com.quasar.source"]` names the originating Sass variable / CSS property.
 - Variables with values relative to their context (`em`, `%`, `vw`/`vh`,
   CSS keywords) are not exported; `build.mjs` prints the list.
+
+## Figma UI kit (plugin)
+
+`figma-plugin/` builds the component pages straight into a Figma file, every
+variant bound to the variables and elevation effect styles above. So far:
+**Button**.
+
+1. Figma desktop app → *Plugins → Development → Import plugin from manifest…* →
+   `design-tokens/figma-plugin/manifest.json`
+2. Optional but recommended: first export the variables with Tokens Studio
+   (`tokens-studio/quasar.tokens-studio.json`). The plugin reuses variables with
+   the same names (`color/brand/primary`, `component/button/padding-x`,
+   `theme/shadow/umbra`, …) and effect styles named `elevation/down/<n>`; anything
+   missing is created in a "Quasar" collection.
+3. *Plugins → Development → Quasar UI Kit Builder*. It creates (or, on a re-run,
+   rebuilds) the page "Button".
+
+`figma-plugin/code.js` is generated: edit `figma-plugin/src/*.js` and rerun
+`node design-tokens/build.mjs`.

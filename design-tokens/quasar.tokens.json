@@ -5144,6 +5144,42 @@
         }
       }
     },
+    "white": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": ".text-white / .bg-white",
+      "$extensions": {
+        "com.quasar.source": {
+          "css": "core/colors.sass"
+        }
+      }
+    },
+    "black": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000"
+      },
+      "$description": ".text-black / .bg-black",
+      "$extensions": {
+        "com.quasar.source": {
+          "css": "core/colors.sass"
+        }
+      }
+    },
     "overlay": {
       "dimmed": {
         "$type": "color",
@@ -14227,6 +14263,99 @@
         "$extensions": {
           "com.quasar.source": {
             "sass": "$button-push-border-radius"
+          }
+        }
+      },
+      "size": {
+        "xs": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"xs\" (font size)",
+          "$extensions": {
+            "com.quasar.source": {
+              "js": "components/btn/use-btn.js defaultSizes.xs"
+            }
+          }
+        },
+        "sm": {
+          "$type": "dimension",
+          "$value": {
+            "value": 10,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"sm\" (font size)",
+          "$extensions": {
+            "com.quasar.source": {
+              "js": "components/btn/use-btn.js defaultSizes.sm"
+            }
+          }
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"md\" (font size)",
+          "$extensions": {
+            "com.quasar.source": {
+              "js": "components/btn/use-btn.js defaultSizes.md"
+            }
+          }
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"lg\" (font size)",
+          "$extensions": {
+            "com.quasar.source": {
+              "js": "components/btn/use-btn.js defaultSizes.lg"
+            }
+          }
+        },
+        "xl": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          },
+          "$description": "QBtn size=\"xl\" (font size)",
+          "$extensions": {
+            "com.quasar.source": {
+              "js": "components/btn/use-btn.js defaultSizes.xl"
+            }
+          }
+        }
+      },
+      "icon-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "QBtn icon ↔ label gap (.on-left / .on-right)",
+        "$extensions": {
+          "com.quasar.source": {
+            "css": "core/positioning.sass"
+          }
+        }
+      },
+      "dense-icon-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$description": "QBtn dense icon ↔ label gap",
+        "$extensions": {
+          "com.quasar.source": {
+            "css": "components/btn/QBtn.sass"
           }
         }
       }
