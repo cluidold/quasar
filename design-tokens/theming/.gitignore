@@ -1,0 +1,2 @@
+# dist/ holds the deliverables to copy into an app (ignored repo-wide otherwise)
+!/dist/

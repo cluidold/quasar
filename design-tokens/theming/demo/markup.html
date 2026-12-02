@@ -1,0 +1,69 @@
+<!-- Static markup with the DOM/classes Quasar components render (QBtn,
+     QBadge, QChip, QCard, QField, QItem, QToolbar, QTabs, QBanner …).
+     %DARK:…% is replaced by the listed classes in dark mode, the way the
+     components add them when $q.dark is active. Used by verify.mjs. -->
+<div class="q-toolbar row no-wrap items-center bg-primary text-white">
+  <div class="q-toolbar__title ellipsis">Quasar Theming</div>
+  <button id="btn-toolbar" class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--round q-btn--actionable q-focusable q-hoverable q-btn--dense"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">☰</span></span></button>
+</div>
+<div class="q-tabs row no-wrap items-center q-tabs--not-scrollable q-tabs--horizontal q-tabs__arrows--inside text-primary">
+  <div class="q-tabs__content row no-wrap items-center self-stretch hide-scrollbar relative-position q-tabs__content--align-left">
+    <div class="q-tab relative-position self-stretch flex flex-center text-center q-tab--active q-focusable q-hoverable cursor-pointer"><div class="q-focus-helper"></div><div class="q-tab__content self-stretch flex-center relative-position q-anchor--skip non-selectable column"><div class="q-tab__label">Übersicht</div></div><div class="q-tab__indicator absolute-bottom text-primary"></div></div>
+    <div class="q-tab relative-position self-stretch flex flex-center text-center q-tab--inactive q-focusable q-hoverable cursor-pointer"><div class="q-focus-helper"></div><div class="q-tab__content self-stretch flex-center relative-position q-anchor--skip non-selectable column"><div class="q-tab__label">Einstellungen</div></div></div>
+  </div>
+</div>
+
+<div id="pad-md" class="q-pa-md">
+  <div id="h4" class="text-h4">Überschrift H4</div>
+  <div class="text-subtitle1">Untertitel – Fließtext folgt in body1.</div>
+  <p class="text-body1">Quasar-Komponenten mit einem Farbschema aus CSS-Variablen. <span class="text-primary">Links und Akzente</span> nutzen die Markenfarbe.</p>
+
+  <div class="row q-gutter-sm items-center">
+    <button id="btn-standard" class="q-btn q-btn-item non-selectable no-outline q-btn--standard q-btn--rectangle bg-primary text-white q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Standard</span></span></button>
+    <button class="q-btn q-btn-item non-selectable no-outline q-btn--unelevated q-btn--rectangle q-btn--rounded bg-secondary text-white q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Rounded</span></span></button>
+    <button class="q-btn q-btn-item non-selectable no-outline q-btn--push q-btn--rectangle bg-accent text-white q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Push</span></span></button>
+    <button class="q-btn q-btn-item non-selectable no-outline q-btn--outline q-btn--rectangle text-primary q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Outline</span></span></button>
+    <button id="btn-flat" class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--rectangle text-primary q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Flat</span></span></button>
+    <button class="q-btn q-btn-item non-selectable no-outline q-btn--standard q-btn--rectangle bg-primary text-white disabled" disabled><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Disabled</span></span></button>
+  </div>
+
+  <div class="row q-gutter-sm items-center q-mt-md">
+    <div class="q-badge flex inline items-center no-wrap q-badge--single-line bg-positive text-white">positive</div>
+    <div class="q-badge flex inline items-center no-wrap q-badge--single-line bg-negative text-white">negative</div>
+    <div class="q-badge flex inline items-center no-wrap q-badge--single-line bg-info text-white">info</div>
+    <div id="badge-warning" class="q-badge flex inline items-center no-wrap q-badge--single-line bg-warning text-white">warning</div>
+    <div class="q-chip row inline no-wrap items-center bg-primary text-white q-chip--colored q-chip--dense %DARK:q-chip--dark q-dark%"><div class="q-chip__content col row no-wrap items-center q-anchor--skip"><div class="ellipsis">Chip</div></div></div>
+    <div class="q-chip row inline no-wrap items-center bg-secondary text-white q-chip--colored q-chip--dense %DARK:q-chip--dark q-dark%"><div class="q-chip__content col row no-wrap items-center q-anchor--skip"><div class="ellipsis">secondary</div></div></div>
+    <div class="q-chip row inline no-wrap items-center bg-accent text-white q-chip--colored q-chip--dense %DARK:q-chip--dark q-dark%"><div class="q-chip__content col row no-wrap items-center q-anchor--skip"><div class="ellipsis">accent</div></div></div>
+  </div>
+
+  <div class="row q-col-gutter-md q-mt-sm">
+    <div class="col-6">
+      <div id="card" class="q-card %DARK:q-card--dark q-dark%">
+        <div class="q-card__section q-card__section--vert">
+          <div class="text-h6">Karte</div>
+          <div class="text-subtitle2" style="color: var(--app-text-muted)">Sekundärtext in --app-text-muted</div>
+        </div>
+        <hr id="separator" class="q-separator q-separator--horizontal %DARK:q-separator--dark%" aria-orientation="horizontal">
+        <div class="q-card__section q-card__section--vert">
+          <label class="q-field row no-wrap items-start q-field--outlined q-input q-field--float q-field--labeled %DARK:q-field--dark%">
+            <div class="q-field__inner relative-position col self-stretch"><div class="q-field__control relative-position row no-wrap" tabindex="-1"><div class="q-field__control-container col relative-position row no-wrap q-anchor--skip"><input class="q-field__native q-placeholder" value="Eingabe" aria-label="Name"><div class="q-field__label no-pointer-events absolute ellipsis">Name</div></div></div></div>
+          </label>
+        </div>
+        <div class="q-card__actions q-card__actions--horiz row justify-end">
+          <button class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--rectangle text-primary q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Abbrechen</span></span></button>
+          <button class="q-btn q-btn-item non-selectable no-outline q-btn--unelevated q-btn--rectangle bg-primary text-white q-btn--actionable q-focusable q-hoverable"><span class="q-focus-helper"></span><span class="q-btn__content text-center col items-center q-anchor--skip justify-center row"><span class="block">Speichern</span></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="q-list q-list--bordered q-list--separator %DARK:q-list--dark%" role="list">
+        <div class="q-item q-item-type row no-wrap q-item--clickable q-link cursor-pointer q-focusable q-hoverable %DARK:q-item--dark%"><div class="q-focus-helper"></div><div class="q-item__section column q-item__section--main justify-center"><div class="q-item__label">Eintrag eins</div><div class="q-item__label q-item__label--caption text-caption">Beschreibung</div></div></div>
+        <div class="q-item q-item-type row no-wrap q-item--clickable q-link cursor-pointer q-focusable q-hoverable q-item--active text-primary %DARK:q-item--dark%"><div class="q-focus-helper"></div><div class="q-item__section column q-item__section--main justify-center"><div class="q-item__label">Aktiver Eintrag</div><div class="q-item__label q-item__label--caption text-caption">Beschreibung</div></div></div>
+        <div class="q-item q-item-type row no-wrap %DARK:q-item--dark%"><div class="q-item__section column q-item__section--main justify-center"><div class="q-item__label text-negative">Fehlertext in negative</div></div></div>
+      </div>
+      <div class="q-banner row items-center q-banner--top-padding bg-info text-white q-mt-md %DARK:q-banner--dark q-dark%"><div class="q-banner__content col text-body2">Hinweis-Banner in <b>info</b>.</div></div>
+      <div class="shadow-2 q-pa-sm q-mt-md rounded-borders" style="background: var(--app-surface)">Fläche mit <code>shadow-2</code></div>
+    </div>
+  </div>
+</div>

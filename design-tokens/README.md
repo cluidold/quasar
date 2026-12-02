@@ -51,3 +51,9 @@ variant bound to the variables and elevation effect styles above. So far:
 
 `figma-plugin/code.js` is generated: edit `figma-plugin/src/*.js` and rerun
 `node design-tokens/build.mjs`.
+
+## Theming guide (Deutsch)
+
+[`theming/README.md`](theming/README.md): Quasar über CSS-Variablen anpassen,
+Figma-Tokens anwenden, 5 kontrastgeprüfte Farbschemata (Light + Dark) und eine
+Referenz aller CSS-Variablen ([`theming/VARIABLEN.md`](theming/VARIABLEN.md)).

@@ -1,0 +1,57 @@
+/* Beispiel: Mapping für ein Figma-Design-System mit EIGENEN Token-Namen.
+ *
+ * Angenommen, Figma exportiert (Tokens Studio, Figma Dev Mode, Style
+ * Dictionary …) diese Variablen:
+ *
+ *   --brand-500, --brand-300, --surface-default, --surface-raised,
+ *   --text-primary, --text-secondary, --radius-control, --radius-container,
+ *   --font-sans, --space-1 … --space-8, --elevation-1 … --elevation-3,
+ *   --accent-500, --success-500, --danger-500, --info-500, --warning-600 …
+ *
+ * Dann ist dies die EINZIGE Datei, die man für Quasar schreiben muss.
+ * Sie steht auf `body`, damit Dark-Mode-Werte (body.body--dark) greifen. */
+
+body {
+  /* Markenfarben (Quasar nativ) */
+  --q-primary: var(--brand-500);
+  --q-secondary: var(--accent-500);
+  --q-positive: var(--success-500);
+  --q-negative: var(--danger-500);
+  --q-info: var(--info-500);
+  --q-warning: var(--warning-600);
+  --q-dark: var(--surface-raised);
+  --q-dark-page: var(--surface-default);
+
+  /* Seite & Text (theme-base.css) */
+  --app-bg: var(--surface-default);
+  --app-surface: var(--surface-raised);
+  --app-text: var(--text-primary);
+  --app-text-muted: var(--text-secondary);
+  --app-border: var(--border-strong);
+  --app-on-primary: var(--text-on-brand);
+
+  /* Form & Typografie (über die Brücke quasar.variables.scss) */
+  --q-generic-border-radius: var(--radius-container);
+  --q-button-border-radius: var(--radius-control);
+  --q-button-rounded-border-radius: 999px;
+  --q-typography-font-family: var(--font-sans);
+  --q-button-font-weight: 600;
+
+  /* Abstands-Skala: q-pa-*, q-ma-*, q-gutter-* */
+  --q-space-xs: var(--space-1);
+  --q-space-sm: var(--space-2);
+  --q-space-md: var(--space-4);
+  --q-space-lg: var(--space-6);
+  --q-space-xl: var(--space-8);
+
+  /* Elevation: shadow-1 … shadow-24, Buttons, Karten, Menüs */
+  --q-shadow-1: var(--elevation-1);
+  --q-shadow-2: var(--elevation-2);
+  --q-shadow-5: var(--elevation-3);
+}
+
+body.body--dark {
+  /* Quasar beschriftet farbige Buttons weiß; im Dark Mode sind die
+     Markenfarben hell, also dunkle Beschriftung */
+  --app-on-primary: var(--surface-default);
+}
