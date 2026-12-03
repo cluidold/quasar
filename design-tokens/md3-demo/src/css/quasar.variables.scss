@@ -1,0 +1,6 @@
+// Quasar Sass variables → CSS custom properties (the theming bridge).
+// Every Sass variable that can take var() becomes
+// var(--q-<name>, <Quasar default>), which quasarmdv3.css then sets.
+//
+// For a standalone copy of this app, copy the file into src/css/ instead.
+@import '../../../theming/dist/quasar.variables.scss';

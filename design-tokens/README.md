@@ -60,3 +60,6 @@ Referenz aller CSS-Variablen ([`theming/VARIABLEN.md`](theming/VARIABLEN.md)).
 
 [`theming/md3/`](theming/md3/README.md): `quasarmdv3.css`, Quasar im Material
 Design 3 (Light + Dark).
+
+[`md3-demo/`](md3-demo/README.md): leere Quasar-App (Yarn 4) mit MD3-Design,
+Schema-Auswahl und Hell/Dunkel/System.

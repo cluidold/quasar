@@ -1,0 +1,12 @@
+// app global css (loaded after Quasar's CSS)
+
+// Material Design 3 for Quasar: M3 tokens, Quasar tokens mapped onto them
+// and component rules (baseline color scheme, light + dark)
+@import '../../../theming/md3/quasarmdv3';
+
+// the five theming schemes as M3 color schemes: <html data-scheme="ocean">
+@import '../../../theming/md3/quasarmdv3-schemes';
+
+.demo-section-title {
+  margin: 32px 0 12px;
+}

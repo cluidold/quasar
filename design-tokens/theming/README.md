@@ -436,6 +436,8 @@ steht in **[VARIABLEN.md](VARIABLEN.md)** (generiert). Hier die Übersicht:
 | `VARIABLEN.md` / `KONTRAST.md` | Referenz aller Variablen / Kontrastbericht (generiert) |
 | `schemes.config.mjs` | Definition der Schemata (Farbton und Sättigung je Rolle) |
 | `md3/quasarmdv3.css` | Quasar im Material Design 3, siehe [`md3/README.md`](md3/README.md) |
+| `md3/quasarmdv3-schemes.css` | die 5 Schemata als M3-Farbschemata, für `quasarmdv3.css` |
+| `../md3-demo/` | Demo-App (Yarn 4): MD3 + Schema-Auswahl + Hell/Dunkel |
 
 ```bash
 pnpm install   # stellt sass-embedded bereit (über ui); Playwright für verify.mjs
