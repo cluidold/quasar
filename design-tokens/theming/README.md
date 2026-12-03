@@ -25,6 +25,10 @@ flowchart LR
 7. [Grenzen und Hinweise](#7-grenzen-und-hinweise)
 8. [Dateien und Befehle](#8-dateien-und-befehle)
 
+**Material Design 3:** [`md3/`](md3/README.md) enthält `quasarmdv3.css`. Damit
+sehen die Quasar-Komponenten aus wie in Material Design 3 statt Material
+Design 2, in Light und Dark. Die Datei baut auf derselben Brücke auf.
+
 ---
 
 ## 1. Wie Quasar gestylt wird
@@ -431,6 +435,7 @@ steht in **[VARIABLEN.md](VARIABLEN.md)** (generiert). Hier die Übersicht:
 | `examples/` | Composable, Umschalter, Mapping für ein fremdes Design-System |
 | `VARIABLEN.md` / `KONTRAST.md` | Referenz aller Variablen / Kontrastbericht (generiert) |
 | `schemes.config.mjs` | Definition der Schemata (Farbton und Sättigung je Rolle) |
+| `md3/quasarmdv3.css` | Quasar im Material Design 3, siehe [`md3/README.md`](md3/README.md) |
 
 ```bash
 pnpm install   # stellt sass-embedded bereit (über ui); Playwright für verify.mjs

@@ -1,0 +1,171 @@
+<!-- Component gallery rendered with the real Quasar components (UMD build).
+     md3/verify.mjs puts Quasar's CSS (+ quasarmdv3.css) and the scripts in
+     the placeholders and renders it as stock vs. M3, light vs. dark.
+     ?dark=1 → $q.dark, ?overlay=1 → also opens a dialog and a
+     notification. -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+%HEAD%
+<style>
+  .gallery { max-width: 1180px; margin: 0 auto; }
+  .gallery h2 { margin: 24px 0 8px; }
+  .gallery section { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div id="q-app"></div>
+%SCRIPTS%
+<script>
+const params = new URLSearchParams(location.search)
+const app = Vue.createApp({
+  template: `
+  <div>
+    <q-toolbar id="toolbar">
+      <q-btn flat round icon="menu" aria-label="Menü" />
+      <q-toolbar-title>Quasar · Material 3</q-toolbar-title>
+      <q-btn flat round icon="search" aria-label="Suche" />
+      <q-btn flat round icon="more_vert" aria-label="Mehr" />
+    </q-toolbar>
+    <q-tabs id="tabs" v-model="tab" align="left" class="text-primary">
+      <q-tab name="a" label="Übersicht" />
+      <q-tab name="b" label="Komponenten" />
+      <q-tab name="c" label="Einstellungen" />
+    </q-tabs>
+
+    <div class="gallery q-pa-md">
+      <div class="row q-col-gutter-lg">
+        <div class="col-7">
+          <div class="text-h6">Buttons</div>
+          <div class="row q-gutter-sm items-center q-mt-xs">
+            <q-btn id="btn-filled" color="primary" label="Filled" />
+            <q-btn id="btn-tonal" class="md3-tonal" label="Tonal" />
+            <q-btn id="btn-elevated" class="md3-elevated" label="Elevated" />
+            <q-btn id="btn-outline" outline color="primary" label="Outlined" />
+            <q-btn id="btn-flat" flat color="primary" label="Text" />
+          </div>
+          <div class="row q-gutter-sm items-center q-mt-sm">
+            <q-btn id="btn-icon" color="primary" icon="add" label="Neu" />
+            <q-btn outline color="primary" icon-right="arrow_forward" label="Weiter" />
+            <q-btn id="btn-disabled" color="primary" label="Disabled" disable />
+            <q-btn outline color="primary" label="Disabled" disable />
+            <q-btn id="btn-round" round color="primary" icon="edit" aria-label="Bearbeiten" />
+            <q-btn round flat icon="favorite_border" aria-label="Favorit" />
+            <q-btn id="btn-fab" fab color="primary-container" text-color="on-primary-container" icon="edit" aria-label="FAB" />
+            <q-btn fab-mini color="secondary-container" text-color="on-secondary-container" icon="add" aria-label="FAB klein" />
+          </div>
+          <div class="row q-gutter-sm items-center q-mt-sm">
+            <q-btn-toggle v-model="seg" outline toggle-color="secondary-container" toggle-text-color="on-secondary-container" color="on-surface" :options="[{label:'Tag',value:'d'},{label:'Woche',value:'w'},{label:'Monat',value:'m'}]" no-caps />
+            <q-btn color="negative" label="Löschen" />
+            <q-btn color="positive" label="OK" />
+            <q-btn color="warning" label="Achtung" />
+          </div>
+
+          <div class="text-h6 q-mt-lg">Text fields</div>
+          <div class="row q-col-gutter-md q-mt-none">
+            <div class="col-6"><q-input class="field-filled" filled v-model="name" label="Filled" hint="Supporting text" /></div>
+            <div class="col-6"><q-input class="field-outlined" outlined v-model="name" label="Outlined" hint="Supporting text" /></div>
+            <div class="col-6"><q-select outlined v-model="city" :options="['Wien','Graz','Linz']" label="Select" /></div>
+            <div class="col-6"><q-input outlined v-model="mail" label="E-Mail" error error-message="Ungültige Adresse"><template #prepend><q-icon name="mail" /></template></q-input></div>
+          </div>
+
+          <div class="text-h6 q-mt-lg">Selection</div>
+          <div class="row q-gutter-md items-center">
+            <q-checkbox v-model="check1" label="Checkbox" />
+            <q-checkbox v-model="check2" label="Aus" />
+            <q-radio v-model="radio" val="a" label="Radio A" />
+            <q-radio v-model="radio" val="b" label="Radio B" />
+          </div>
+          <div class="row q-gutter-md items-center">
+            <q-toggle id="toggle-on" v-model="t1" label="Switch an" />
+            <q-toggle id="toggle-off" v-model="t2" label="Switch aus" />
+            <q-toggle v-model="t1" checked-icon="check" unchecked-icon="close" label="Mit Icons" />
+            <q-toggle v-model="t2" dense label="Dense" />
+          </div>
+          <q-slider class="q-mt-md" v-model="slider" :min="0" :max="100" label />
+          <q-linear-progress id="progress" class="q-mt-md" :value="0.6" />
+        </div>
+
+        <div class="col-5">
+          <div class="text-h6">Cards</div>
+          <q-card id="card" class="q-mt-xs">
+            <q-card-section>
+              <div class="text-h6">Elevated Card</div>
+              <div class="text-subtitle2 text-on-surface-variant">Subhead</div>
+            </q-card-section>
+            <q-card-section class="q-pt-none text-body2">Inhalt der Karte mit body-medium.</q-card-section>
+            <q-card-actions align="right">
+              <q-btn flat color="primary" label="Abbrechen" />
+              <q-btn color="primary" label="Speichern" />
+            </q-card-actions>
+          </q-card>
+          <div class="row q-col-gutter-sm q-mt-xs">
+            <div class="col-6"><q-card flat bordered class="q-pa-md">Outlined</q-card></div>
+            <div class="col-6"><q-card flat class="md3-filled q-pa-md">Filled</q-card></div>
+          </div>
+
+          <div class="text-h6 q-mt-lg">Chips &amp; Badges</div>
+          <div class="row q-gutter-xs items-center">
+            <q-chip id="chip" icon="event" label="Assist" clickable />
+            <q-chip v-model:selected="chipSel" label="Filter" />
+            <q-chip removable label="Input" />
+            <q-chip color="primary" text-color="white" label="Farbig" />
+            <q-badge id="badge" color="negative" label="3" />
+            <q-badge color="primary" label="Neu" />
+          </div>
+
+          <div class="text-h6 q-mt-lg">List</div>
+          <q-list>
+            <q-item-label header>Subheader</q-item-label>
+            <q-item id="item" clickable>
+              <q-item-section avatar><q-avatar color="primary-container" text-color="on-primary-container">A</q-avatar></q-item-section>
+              <q-item-section><q-item-label>Listeneintrag</q-item-label><q-item-label caption>Supporting text</q-item-label></q-item-section>
+              <q-item-section side>100+</q-item-section>
+            </q-item>
+            <q-item clickable>
+              <q-item-section avatar><q-icon name="inbox" /></q-item-section>
+              <q-item-section>Einzeilig</q-item-section>
+              <q-item-section side><q-icon name="chevron_right" /></q-item-section>
+            </q-item>
+          </q-list>
+        </div>
+      </div>
+
+      <div class="text-h6 q-mt-lg">Typografie</div>
+      <div class="row q-col-gutter-md items-baseline">
+        <div class="text-h3">Display S</div>
+        <div class="text-h4">Headline L</div>
+        <div class="text-h5">Headline S</div>
+        <div class="text-h6">Title L</div>
+        <div class="text-subtitle1">Title M</div>
+        <div class="text-body1">Body L</div>
+        <div class="text-body2">Body M</div>
+        <div class="text-caption">Body S</div>
+      </div>
+    </div>
+
+    <q-dialog v-model="dialog" seamless position="standard">
+      <q-card id="dialog" style="width: 320px">
+        <q-card-section><div class="text-h5">Dialog-Titel</div></q-card-section>
+        <q-card-section class="q-pt-none text-body2 text-on-surface-variant">Ein Dialog in surface-container-high mit extra-large Ecken.</q-card-section>
+        <q-card-actions align="right"><q-btn flat color="primary" label="Abbrechen" /><q-btn flat color="primary" label="OK" /></q-card-actions>
+      </q-card>
+    </q-dialog>
+  </div>`,
+  data: () => ({
+    tab: 'a', seg: 'w', name: 'Quasar', city: 'Wien', mail: 'max@', check1: true, check2: false,
+    radio: 'a', t1: true, t2: false, slider: 40, chipSel: true, dialog: false
+  }),
+  mounted () {
+    if (params.get('overlay')) {
+      this.dialog = true
+      this.$q.notify({ message: 'Snackbar-Nachricht', actions: [ { label: 'Rückgängig', color: 'yellow' } ], timeout: 0, position: 'bottom-left' })
+    }
+  }
+})
+app.use(Quasar, { config: { dark: params.get('dark') === '1' } })
+app.mount('#q-app')
+</script>
+</body>
+</html>
