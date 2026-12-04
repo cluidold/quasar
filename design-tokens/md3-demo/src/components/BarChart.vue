@@ -1,63 +1,68 @@
 <template>
   <!-- single-series column chart: one hue, recessive grid, 4px rounded
-       data ends anchored to the baseline, per-bar hover tooltip -->
+       data ends anchored to the baseline, per-bar hover tooltip; fills
+       the height of its container -->
   <div class="bar-chart" @mouseleave="hover = null">
-    <svg
-      :viewBox="`0 0 ${W} ${H}`"
-      preserveAspectRatio="none"
-      role="img"
-      :aria-label="ariaLabel"
-    >
-      <g class="bar-chart__grid">
-        <line
+    <div class="bar-chart__plot">
+      <div class="bar-chart__ticks text-body-small">
+        <span
           v-for="tick in ticks"
           :key="tick"
-          x1="0"
-          :x2="W"
-          :y1="y(tick)"
-          :y2="y(tick)"
-        />
-      </g>
-      <path
-        v-for="(bar, i) in bars"
-        :key="bar.label"
-        class="bar-chart__bar"
-        :class="{ 'bar-chart__bar--dim': hover !== null && hover !== i }"
-        :d="bar.path"
-      />
-      <!-- hit targets wider than the marks -->
-      <rect
-        v-for="(bar, i) in bars"
-        :key="`hit-${bar.label}`"
-        :x="bar.slot"
-        y="0"
-        :width="SLOT"
-        :height="H"
-        fill="transparent"
-        @mouseenter="hover = i"
-      />
-    </svg>
-    <div class="bar-chart__ticks text-body-small">
-      <span
-        v-for="tick in ticks"
-        :key="tick"
-        :style="{ bottom: `${(tick / max) * 100}%` }"
+          :style="{ bottom: `${(tick / max) * 100}%` }"
+        >
+          {{ format(tick) }}
+        </span>
+      </div>
+      <svg
+        :viewBox="`0 0 ${W} ${H}`"
+        preserveAspectRatio="none"
+        role="img"
+        :aria-label="ariaLabel"
       >
-        {{ format(tick) }}
-      </span>
+        <g class="bar-chart__grid">
+          <line
+            v-for="tick in ticks"
+            :key="tick"
+            x1="0"
+            :x2="W"
+            :y1="y(tick)"
+            :y2="y(tick)"
+          />
+        </g>
+        <path
+          v-for="(bar, i) in bars"
+          :key="bar.label"
+          class="bar-chart__bar"
+          :class="{ 'bar-chart__bar--dim': hover !== null && hover !== i }"
+          :d="bar.path"
+        />
+        <!-- hit targets wider than the marks -->
+        <rect
+          v-for="(bar, i) in bars"
+          :key="`hit-${bar.label}`"
+          :x="bar.slot"
+          y="0"
+          :width="SLOT"
+          :height="H"
+          fill="transparent"
+          @mouseenter="hover = i"
+        />
+      </svg>
+      <div
+        v-if="hovered"
+        class="bar-chart__tooltip text-body-small"
+        :style="{
+          left: `calc(48px + (100% - 48px) * ${(hovered.slot + SLOT / 2) / W})`
+        }"
+      >
+        <strong>{{ hovered.label }}</strong> {{ format(hovered.value) }}
+        {{ unit }}
+      </div>
     </div>
     <div class="bar-chart__labels row no-wrap text-label-medium">
       <span v-for="bar in bars" :key="bar.label" class="col text-center">
         {{ bar.label }}
       </span>
-    </div>
-    <div
-      v-if="hovered"
-      class="bar-chart__tooltip text-body-small"
-      :style="{ left: `${((hovered.slot + SLOT / 2) / W) * 100}%` }"
-    >
-      <strong>{{ hovered.label }}</strong> {{ format(hovered.value) }}
-      {{ unit }}
     </div>
   </div>
 </template>
@@ -114,13 +119,22 @@ const ariaLabel = computed(() =>
 
 <style lang="scss">
 .bar-chart {
+  height: 100%;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+}
+.bar-chart__plot {
   position: relative;
-  padding-left: 48px;
+  flex: 1 1 auto;
+  min-height: 100px;
+  margin-top: 8px;
 
   svg {
-    display: block;
-    width: 100%;
-    height: 180px;
+    position: absolute;
+    inset: 0 0 0 48px;
+    width: calc(100% - 48px);
+    height: 100%;
     overflow: visible;
   }
 }
@@ -140,8 +154,8 @@ const ariaLabel = computed(() =>
   position: absolute;
   left: 0;
   top: 0;
+  bottom: 0;
   width: 44px;
-  height: 180px;
   opacity: 0.75;
 
   span {
@@ -151,7 +165,7 @@ const ariaLabel = computed(() =>
   }
 }
 .bar-chart__labels {
-  padding-top: 6px;
+  padding: 6px 0 0 48px;
   opacity: 0.85;
 }
 .bar-chart__tooltip {
@@ -164,5 +178,6 @@ const ariaLabel = computed(() =>
   background: var(--md-sys-color-inverse-surface, #323232);
   color: var(--md-sys-color-inverse-on-surface, #fff);
   pointer-events: none;
+  z-index: 1;
 }
 </style>

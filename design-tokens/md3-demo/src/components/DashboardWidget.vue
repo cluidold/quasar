@@ -51,10 +51,24 @@ defineProps<{
   title: string
   icon?: string
   filled?: boolean
+  // layout editing: the whole card is the drag handle
+  editing?: boolean
 }>()
 </script>
 
 <style lang="scss">
+.dashboard-widget {
+  height: 100%;
+}
+.dashboard-widget--editing {
+  cursor: move;
+  outline: 2px dashed var(--md-sys-color-outline, var(--q-primary));
+  outline-offset: -2px;
+}
+.dashboard-widget__grip {
+  margin-left: -6px;
+  opacity: 0.7;
+}
 .dashboard-widget__header {
   padding: 12px 8px 4px 16px;
   gap: 8px;
@@ -64,5 +78,7 @@ defineProps<{
 }
 .dashboard-widget__body {
   padding: 8px 16px 16px;
+  min-height: 0;
+  overflow: auto;
 }
 </style>

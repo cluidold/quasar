@@ -103,6 +103,9 @@ const ariaLabel = computed(
 .donut-chart {
   gap: 16px 24px;
   justify-content: center;
+  // centered in a widget that was made larger than the chart
+  min-height: 100%;
+  align-content: center;
 }
 .donut-chart__plot {
   position: relative;

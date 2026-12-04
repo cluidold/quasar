@@ -6,7 +6,9 @@ Theme-Logik und die Dashboard-Bausteine in TypeScript) mit allem aus
 Verwaltungsoberfläche:
 
 - **Dashboard** mit Kennzahlen und Widgets (Ringdiagramme, Balkendiagramm,
-  Fortschritt, Ereignisliste)
+  Fortschritt, Ereignisliste); über „Layout bearbeiten“ lassen sich die
+  Widgets verschieben und in der Größe ändern, das Layout wird im
+  `localStorage` gespeichert („Zurücksetzen“ stellt den Standard her)
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
@@ -31,6 +33,8 @@ Verwaltungsoberfläche:
 | Dashboard, Noir Gold hell                                 | Dashboard, dunkel, Navigation ausgeklappt                  |
 | --------------------------------------------------------- | ---------------------------------------------------------- |
 | ![Dashboard hell](screenshots/dashboard-light.png)        | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
+| **Layout bearbeiten**                                     | **Eigenes Layout** (nach Verschieben / Größe ändern)       |
+| ![Layout bearbeiten](screenshots/dashboard-edit.png)      | ![Eigenes Layout](screenshots/dashboard-custom.png)        |
 | **1 Spalte:** Rollen                                      | **2 Spalten:** Clients                                     |
 | ![1 Spalte](screenshots/layout-1-roles.png)               | ![2 Spalten](screenshots/layout-2-clients.png)             |
 | **3 Spalten:** POS-Konfiguration                          | **Navigation:** Gruppe Systemverwaltung                    |
@@ -90,7 +94,9 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/components/PaneSplitter.vue`                                      | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                    |
 | `src/components/DetailPane.vue`                                        | eine Spalte: Titel, Aktionen, Toolbar fix, Inhalt scrollt                                                                                                                                                 |
 | `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue` | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                          |
-| `src/pages/DashboardPage.vue`                                          | Dashboard                                                                                                                                                                                                 |
+| `src/pages/DashboardPage.vue`                                          | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                    |
+| `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                              |
+| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout                                                                                                                            |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
 | `src/pages/PosConfigPage.vue`                                          | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                 |
