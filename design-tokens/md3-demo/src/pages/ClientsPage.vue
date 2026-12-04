@@ -163,17 +163,10 @@ import { computed, ref } from 'vue'
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
-import { clients, events } from '@/data/demo'
+import { CLIENT_STATUS, clients, events } from '@/data/demo'
 import type { ClientStatus } from '@/data/demo'
 
-const STATUS: Record<
-  ClientStatus,
-  { icon: string; color: string; label: string }
-> = {
-  online: { icon: 'check_circle', color: 'positive', label: 'Online' },
-  warning: { icon: 'warning', color: 'warning', label: 'Warnung' },
-  offline: { icon: 'error', color: 'negative', label: 'Offline' }
-}
+const STATUS = CLIENT_STATUS
 
 const STATUS_FILTERS = (Object.keys(STATUS) as ClientStatus[]).map(value => ({
   value,

@@ -21,13 +21,31 @@ export type NavEntry = NavLink | NavGroup
 export const isGroup = (entry: NavEntry): entry is NavGroup =>
   'children' in entry
 
+// a link is also active on its sub pages (/kassen → /kassen/AT-0100)
+export const isLinkActive = (link: NavLink, path: string) =>
+  link.to === '/'
+    ? path === '/'
+    : path === link.to || path.startsWith(`${link.to}/`)
+
 export const navigation: NavEntry[] = [
   { label: 'Dashboard', icon: 'space_dashboard', to: '/' },
   {
     label: 'Clients',
     icon: 'point_of_sale',
-    to: '/clients',
-    caption: '2 Spalten'
+    children: [
+      {
+        label: 'Kassen',
+        icon: 'list_alt',
+        to: '/kassen',
+        caption: 'Master-Detail'
+      },
+      {
+        label: 'Kassen-Monitor',
+        icon: 'vertical_split',
+        to: '/clients',
+        caption: '2 Spalten'
+      }
+    ]
   },
   {
     label: 'Konfiguration',

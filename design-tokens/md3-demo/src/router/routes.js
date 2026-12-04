@@ -9,8 +9,18 @@ const routes = [
         component: () => import('@/pages/DashboardPage.vue')
       },
       {
+        path: 'kassen',
+        meta: { title: 'Kassen' },
+        component: () => import('@/pages/ClientListPage.vue')
+      },
+      {
+        path: 'kassen/:id',
+        meta: { title: 'Kassen-Details' },
+        component: () => import('@/pages/ClientDetailPage.vue')
+      },
+      {
         path: 'clients',
-        meta: { title: 'Clients' },
+        meta: { title: 'Kassen-Monitor' },
         component: () => import('@/pages/ClientsPage.vue')
       },
       {

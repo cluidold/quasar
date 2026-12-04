@@ -41,6 +41,7 @@
           clickable
           :to="child.to"
           exact
+          :active="isActive(child)"
           class="app-drawer-list__child"
         >
           <q-item-section avatar><q-icon :name="child.icon" /></q-item-section>
@@ -52,7 +53,7 @@
           </q-item-section>
         </q-item>
       </q-expansion-item>
-      <q-item v-else clickable :to="entry.to" exact>
+      <q-item v-else clickable :to="entry.to" exact :active="isActive(entry)">
         <q-item-section avatar><q-icon :name="entry.icon" /></q-item-section>
         <q-item-section>
           <q-item-label>{{ entry.label }}</q-item-label>
@@ -69,7 +70,7 @@
 import { reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { isGroup, navigation } from '@/data/navigation'
+import { isGroup, isLinkActive, navigation } from '@/data/navigation'
 import type { NavEntry } from '@/data/navigation'
 
 const props = defineProps<{
@@ -83,8 +84,8 @@ const route = useRoute()
 
 const isActive = (entry: NavEntry) =>
   isGroup(entry)
-    ? entry.children.some(c => route.path === c.to)
-    : route.path === entry.to
+    ? entry.children.some(c => isLinkActive(c, route.path))
+    : isLinkActive(entry, route.path)
 
 // groups start open when they contain the current page
 const open = reactive<Record<string, boolean>>(

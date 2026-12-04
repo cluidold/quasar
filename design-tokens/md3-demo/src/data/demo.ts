@@ -287,3 +287,72 @@ export const configValues: ConfigValue[] = Array.from(
     sort: (i + 1) * 2
   })
 )
+
+// ---- client details (master-detail demo) -----------------------------------
+
+export interface ClientFile {
+  name: string
+  size: string
+}
+
+export interface HistoryEntry {
+  id: number
+  type: string
+  date: string
+  applied: boolean
+  uploaded: boolean
+  tagged: boolean
+  assignedBy: string
+  overriddenBy: string
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+// configuration backups of a client, newest last
+export function configFiles(client: Client): ClientFile[] {
+  const seed = client.ip.length + client.receiptsToday
+  return Array.from({ length: 28 }, (_, i) => {
+    const month = 1 + ((i * 5 + seed) % 12)
+    const day = 1 + ((i * 7 + seed) % 28)
+    const hour = 7 + (i % 11)
+    const minute = (i * 13 + seed) % 60
+    return {
+      name: `customer.xml_backup_${2024 + Math.floor(i / 12)}_${pad(month)}_${pad(day)}_${pad(hour)}_${pad(minute)}`,
+      size: `${(1.8 + ((i * 3) % 9) / 100).toFixed(2).replace('.', ',')} KB`
+    }
+  })
+}
+
+// configuration history of a client, newest first
+export function clientHistory(client: Client): HistoryEntry[] {
+  const offset = client.receiptsToday % 7
+  return Array.from({ length: 64 }, (_, i) => {
+    const isCockpit = (i + offset) % 4 === 1
+    const day = 3 - Math.floor(i / 22)
+    const minutes = 15 * 60 + 30 - i * 17
+    return {
+      id: i + 1,
+      type: isCockpit
+        ? 'cockpit.xml'
+        : i % 9 === 4
+          ? 'customer.xml'
+          : 'Unbekannt',
+      date: `${pad(day)}.12.2026 · ${pad(Math.floor((((minutes % 1440) + 1440) % 1440) / 60))}:${pad(((minutes % 60) + 60) % 60)}`,
+      applied: isCockpit,
+      uploaded: i % 5 === 0,
+      tagged: true,
+      assignedBy: isCockpit ? 'Sysadmin' : '',
+      overriddenBy: isCockpit && i % 3 === 0 ? 'api-key' : ''
+    }
+  })
+}
+
+// status colors are reserved for states and always shown with icon + label
+export const CLIENT_STATUS: Record<
+  ClientStatus,
+  { icon: string; color: string; label: string }
+> = {
+  online: { icon: 'check_circle', color: 'positive', label: 'Online' },
+  warning: { icon: 'warning', color: 'warning', label: 'Warnung' },
+  offline: { icon: 'error', color: 'negative', label: 'Offline' }
+}

@@ -9,6 +9,8 @@ Verwaltungsoberfläche:
   Fortschritt, Ereignisliste)
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
+- **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
+  Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück
 - **Detailseiten mit 1, 2 und 3 Spalten:** die Spalten sind genau so hoch
   wie der sichtbare Bereich, mit Splitter verstellbar (Breite wird
   gespeichert); jede Spalte scrollt ihren Inhalt selbst
@@ -24,15 +26,19 @@ Verwaltungsoberfläche:
   [`theme-base.css`](../theming/dist/theme-base.css))
 - **Hell / Dunkel / System**, alles gespeichert im Browser
 
-| Dashboard, Noir Gold hell                                 | Dashboard, dunkel, Navigation ausgeklappt           |
-| --------------------------------------------------------- | --------------------------------------------------- |
-| ![Dashboard hell](screenshots/dashboard-light.png)        | ![Dashboard dunkel](screenshots/dashboard-dark.png) |
-| **1 Spalte:** Rollen                                      | **2 Spalten:** Clients                              |
-| ![1 Spalte](screenshots/layout-1-roles.png)               | ![2 Spalten](screenshots/layout-2-clients.png)      |
-| **3 Spalten:** POS-Konfiguration                          | **Navigation:** Gruppe Systemverwaltung             |
-| ![3 Spalten](screenshots/layout-3-pos-config.png)         | ![Navigation](screenshots/navigation-drawer.png)    |
-| **Material 2:** 3 Spalten                                 | **Handy**                                           |
-| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)          |
+| Dashboard, Noir Gold hell                                 | Dashboard, dunkel, Navigation ausgeklappt                  |
+| --------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Dashboard hell](screenshots/dashboard-light.png)        | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
+| **1 Spalte:** Rollen                                      | **2 Spalten:** Clients                                     |
+| ![1 Spalte](screenshots/layout-1-roles.png)               | ![2 Spalten](screenshots/layout-2-clients.png)             |
+| **3 Spalten:** POS-Konfiguration                          | **Navigation:** Gruppe Systemverwaltung                    |
+| ![3 Spalten](screenshots/layout-3-pos-config.png)         | ![Navigation](screenshots/navigation-drawer.png)           |
+| **Master-Detail:** Kassenliste                            | **Detail:** Allgemein                                      |
+| ![Kassenliste](screenshots/master-list.png)               | ![Detail Allgemein](screenshots/master-detail-general.png) |
+| **Detail:** History                                       |                                                            |
+| ![Detail History](screenshots/master-detail-history.png)  |                                                            |
+| **Material 2:** 3 Spalten                                 | **Handy**                                                  |
+| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)                 |
 
 | Ocean, Dunkel, Auswahlmenü                                | Forest, Hell                                           |
 | --------------------------------------------------------- | ------------------------------------------------------ |
