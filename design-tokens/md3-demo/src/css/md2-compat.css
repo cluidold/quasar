@@ -124,3 +124,13 @@
   color: var(--q-primary);
   font-weight: 500;
 }
+
+/* surface containers used as backgrounds (banner, bar) */
+.bg-surface-container-high,
+.bg-surface-container-highest {
+  background: color-mix(
+    in srgb,
+    var(--app-text, #000) 8%,
+    var(--app-surface, #fff)
+  ) !important;
+}

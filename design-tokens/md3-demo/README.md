@@ -11,6 +11,8 @@ Verwaltungsoberfläche:
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück
+- **Einstellungen:** `dense` pro Komponentengruppe oder für alle („Alle
+  kompakt“) als Standard der App, mit Live-Vorschau
 - **Detailseiten mit 1, 2 und 3 Spalten:** die Spalten sind genau so hoch
   wie der sichtbare Bereich, mit Splitter verstellbar (Breite wird
   gespeichert); jede Spalte scrollt ihren Inhalt selbst
@@ -37,6 +39,10 @@ Verwaltungsoberfläche:
 | ![Kassenliste](screenshots/master-list.png)               | ![Detail Allgemein](screenshots/master-detail-general.png) |
 | **Detail:** History                                       |                                                            |
 | ![Detail History](screenshots/master-detail-history.png)  |                                                            |
+| **Einstellungen:** Standard                               | **Einstellungen:** Alle kompakt                            |
+| ![Einstellungen](screenshots/settings-default.png)        | ![Alle kompakt](screenshots/settings-dense-all.png)        |
+| **Alle kompakt:** Rollen                                  |                                                            |
+| ![Rollen kompakt](screenshots/dense-roles.png)            |                                                            |
 | **Material 2:** 3 Spalten                                 | **Handy**                                                  |
 | ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)                 |
 
@@ -125,6 +131,15 @@ Für 3 Spalten steckt im `#after`-Slot ein zweiter `PaneSplitter`. Eine
 Tabelle, die die ganze Spalte füllen und nur im Körper scrollen soll, bekommt
 die Klasse `sticky-header-table` und eine `body-class` am `DetailPane` mit
 `display: flex; overflow: hidden` (siehe `RolesPage.vue`).
+
+## Kompakte Darstellung (dense) in einer eigenen App
+
+`useDensity.ts` und `boot/density.ts` übernehmen, `'density'` in
+`quasar.config.js` unter `boot` eintragen und in `App.vue`
+`<router-view :key="densityVersion" />` setzen. Danach folgt jede Komponente
+ohne eigenes `dense` der Einstellung; `dense` bzw. `:dense="false"` im
+Template hat weiterhin Vorrang. Betroffen sind auch Quasar-interne
+Bausteine ohne festes `dense`, z. B. die Blätter-Buttons der Tabelle.
 
 ## Eigenes Schema
 

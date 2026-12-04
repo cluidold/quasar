@@ -3,6 +3,8 @@
 
 export interface NavLink {
   label: string
+  // short label for the collapsed navigation rail
+  railLabel?: string
   icon: string
   to: string
   caption?: string
@@ -72,6 +74,13 @@ export const navigation: NavEntry[] = [
         caption: '1 Spalte'
       }
     ]
+  },
+  {
+    label: 'Einstellungen',
+    railLabel: 'Optionen',
+    icon: 'display_settings',
+    to: '/einstellungen',
+    caption: 'Kompakte Darstellung'
   },
   {
     label: 'Design',

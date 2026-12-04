@@ -34,6 +34,11 @@ const routes = [
         component: () => import('@/pages/RolesPage.vue')
       },
       {
+        path: 'einstellungen',
+        meta: { title: 'Einstellungen' },
+        component: () => import('@/pages/SettingsPage.vue')
+      },
+      {
         path: 'design/komponenten',
         meta: { title: 'Komponenten' },
         component: () => import('@/pages/IndexPage.vue')

@@ -14,9 +14,7 @@
       <span class="app-rail__indicator">
         <q-icon :name="entry.icon" size="24px" />
       </span>
-      <span class="app-rail__label">{{
-        isGroup(entry) ? (entry.railLabel ?? entry.label) : entry.label
-      }}</span>
+      <span class="app-rail__label">{{ entry.railLabel ?? entry.label }}</span>
       <q-tooltip anchor="center right" self="center left">{{
         entry.label
       }}</q-tooltip>
