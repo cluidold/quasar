@@ -350,6 +350,10 @@ body.body--dark {
 
 /* ---- brand fills: on-color labels (Quasar defaults to text-white) ---- */
 ${ Object.entries(BRAND).map(([ q, role ]) => `.bg-${ q }.text-white { color: ${ c(`on-${ role }`) } !important; }`).join('\n') }
+/* QBadge has no text-* class unless text-color is set; its label is a
+   hard-coded white, unreadable on the light dark-mode tones */
+.q-badge { color: ${ c('on-primary') }; }
+${ Object.entries(BRAND).map(([ q, role ]) => `.q-badge.bg-${ q }:not([class*="text-"]) { color: ${ c(`on-${ role }`) }; }`).join('\n') }
 
 /* ---- state layers: hover 8 %, focus 10 %, pressed 10 % of the content color */
 .q-focus-helper:before,
@@ -568,6 +572,10 @@ ${ [ ...Object.keys(BASELINE.light), ...Object.keys(customRoles('light')) ]
 .q-notification:not([class*="bg-"]) {
   background: ${ c('inverse-surface') };
   color: ${ c('inverse-on-surface') };
+}
+/* Notify puts its default text-color "white" on as .text-white (!important) */
+.q-notification.text-white:not([class*="bg-"]) {
+  color: ${ c('inverse-on-surface') } !important;
 }
 .q-notification:not([class*="bg-"]) .q-notification__actions .q-btn {
   color: ${ c('inverse-primary') } !important;

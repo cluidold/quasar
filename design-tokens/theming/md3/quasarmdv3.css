@@ -517,6 +517,16 @@ body.body--dark {
 .bg-positive.text-white { color: var(--md-custom-color-on-positive) !important; }
 .bg-info.text-white { color: var(--md-custom-color-on-info) !important; }
 .bg-warning.text-white { color: var(--md-custom-color-on-warning) !important; }
+/* QBadge has no text-* class unless text-color is set; its label is a
+   hard-coded white, unreadable on the light dark-mode tones */
+.q-badge { color: var(--md-sys-color-on-primary); }
+.q-badge.bg-primary:not([class*="text-"]) { color: var(--md-sys-color-on-primary); }
+.q-badge.bg-secondary:not([class*="text-"]) { color: var(--md-sys-color-on-secondary); }
+.q-badge.bg-accent:not([class*="text-"]) { color: var(--md-sys-color-on-tertiary); }
+.q-badge.bg-negative:not([class*="text-"]) { color: var(--md-sys-color-on-error); }
+.q-badge.bg-positive:not([class*="text-"]) { color: var(--md-custom-color-on-positive); }
+.q-badge.bg-info:not([class*="text-"]) { color: var(--md-custom-color-on-info); }
+.q-badge.bg-warning:not([class*="text-"]) { color: var(--md-custom-color-on-warning); }
 
 /* ---- state layers: hover 8 %, focus 10 %, pressed 10 % of the content color */
 .q-focus-helper:before,
@@ -833,6 +843,10 @@ body.body--dark {
 .q-notification:not([class*="bg-"]) {
   background: var(--md-sys-color-inverse-surface);
   color: var(--md-sys-color-inverse-on-surface);
+}
+/* Notify puts its default text-color "white" on as .text-white (!important) */
+.q-notification.text-white:not([class*="bg-"]) {
+  color: var(--md-sys-color-inverse-on-surface) !important;
 }
 .q-notification:not([class*="bg-"]) .q-notification__actions .q-btn {
   color: var(--md-sys-color-inverse-primary) !important;

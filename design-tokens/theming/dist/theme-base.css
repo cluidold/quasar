@@ -22,6 +22,17 @@ body.body--dark {
 .bg-info.text-white { color: var(--app-on-info, #fff) !important; }
 .bg-warning.text-white { color: var(--app-on-warning, #fff) !important; }
 
+/* QBadge has no text-* class unless text-color is set; its label is a
+   hard-coded white (QBadge.sass), unreadable on light dark-mode tones. */
+.q-badge { color: var(--app-on-primary, #fff); }
+.q-badge.bg-primary:not([class*="text-"]) { color: var(--app-on-primary, #fff); }
+.q-badge.bg-secondary:not([class*="text-"]) { color: var(--app-on-secondary, #fff); }
+.q-badge.bg-accent:not([class*="text-"]) { color: var(--app-on-accent, #fff); }
+.q-badge.bg-positive:not([class*="text-"]) { color: var(--app-on-positive, #fff); }
+.q-badge.bg-negative:not([class*="text-"]) { color: var(--app-on-negative, #fff); }
+.q-badge.bg-info:not([class*="text-"]) { color: var(--app-on-info, #fff); }
+.q-badge.bg-warning:not([class*="text-"]) { color: var(--app-on-warning, #fff); }
+
 /* QField borders are hard-coded in QField.sass (rgba(0,0,0,.24) /
    rgba(255,255,255,.6), about 1.6:1) – below WCAG 1.4.11 (3:1). */
 .q-field--outlined .q-field__control:before,

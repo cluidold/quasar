@@ -186,6 +186,7 @@ async function measure (page) {
     r.checkbox = box($('.q-checkbox__bg')).width
     r.chip = [ box($('#chip')).height, cs($('#chip')).borderTopLeftRadius ]
     r.badgeHeight = box($('#badge')).height
+    r.badgeColor = cs($('#badge')).color
     r.card = [ cs($('#card')).borderTopLeftRadius, cs($('#card')).backgroundColor, cs($('#card')).boxShadow ]
     r.itemHeight = box($('#item')).height
     r.bodyBg = cs(document.body).backgroundColor
@@ -196,7 +197,7 @@ async function measure (page) {
     const dialog = $('#dialog')
     if (dialog) r.dialog = [ cs(dialog).borderTopLeftRadius, cs(dialog).backgroundColor ]
     const notify = $('.q-notification')
-    if (notify) r.notify = [ cs(notify).backgroundColor, cs(notify).borderTopLeftRadius ]
+    if (notify) r.notify = [ cs(notify).backgroundColor, cs(notify).borderTopLeftRadius, cs(notify.querySelector('.q-notification__message')).color ]
     return r
   })
 }
@@ -256,6 +257,8 @@ const expect = (mode, r) => {
   eq('progress track secondary-container', hex(r.progress[1]), p['secondary-container'])
   if (r.dialog) eq('dialog surface-container-high', hex(r.dialog[1]), p['surface-container-high'])
   if (r.notify) eq('snackbar inverse-surface', hex(r.notify[0]), p['inverse-surface'])
+  if (r.notify) eq('snackbar text inverse-on-surface', hex(r.notify[2]), p['inverse-on-surface'])
+  eq('badge label on-error', hex(r.badgeColor), p['on-error'])
 }
 
 for (const mode of [ 'light', 'dark' ]) {
