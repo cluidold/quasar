@@ -124,7 +124,9 @@ const stores = new Set(clients.map(c => c.store)).size
   --vgl-resizer-size: 20px;
   --vgl-resizer-border-color: var(--md-sys-color-outline, var(--q-primary));
   --vgl-resizer-border-width: 3px;
-  margin: 0 -16px;
+  // the grid adds its 16px gap around the outside too; the page already has
+  // its padding, so take it back (top keeps 8px below the heading)
+  margin: -8px -16px -16px;
 }
 .dashboard .vgl-item--placeholder {
   border-radius: var(--md-sys-shape-corner-medium, 4px);
