@@ -1,6 +1,7 @@
 # Quasar MD3 Demo
 
-Eine leere Quasar-App (erzeugt mit `create-quasar` 5.0.40, Vite, JavaScript,
+Eine leere Quasar-App (erzeugt mit `create-quasar` 5.0.40, Vite, JavaScript
+mit TypeScript für Theme-Logik und Boot-Datei,
 Sass, oxlint) mit allem aus [`../theming`](../theming/README.md) kombiniert:
 
 - **Material Design 3** für alle Quasar-Komponenten:
@@ -32,6 +33,7 @@ yarn install
 yarn dev                 # Entwicklungsserver
 yarn build               # Produktions-Build nach dist/spa
 yarn lint                # oxfmt + oxlint
+yarn typecheck           # vue-tsc, strenge Typprüfung der .ts-Dateien
 ```
 
 `.yarnrc.yml` setzt `nodeLinker: node-modules`. Quasar CLI braucht einen
@@ -46,8 +48,8 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/css/design-md3.css`         | MD3: `quasarmdv3.css` + `quasarmdv3-schemes.css`                                                                                                                                                          |
 | `src/css/design-md2.css`         | MD2: `theming/dist/schemes.css` + `theme-base.css` + `md2-compat.css`                                                                                                                                     |
 | `src/css/md2-compat.css`         | bildet die MD3-Hilfsklassen der Demo (`bg-primary-container`, `md3-tonal`, `text-title-large` …) auf MD2 ab                                                                                               |
-| `src/composables/useTheme.js`    | Zustand für Design, Schema und Modus: hängt beide Designs als `<style data-design>` ein und schaltet per `media` um, setzt `<html data-design/data-scheme>` und `Dark.set()`, speichert in `localStorage` |
-| `src/boot/theme.js`              | wendet die gespeicherte Auswahl vor dem ersten Rendern an                                                                                                                                                 |
+| `src/composables/useTheme.ts`    | Zustand für Design, Schema und Modus: hängt beide Designs als `<style data-design>` ein und schaltet per `media` um, setzt `<html data-design/data-scheme>` und `Dark.set()`, speichert in `localStorage` |
+| `src/boot/theme.ts`              | wendet die gespeicherte Auswahl vor dem ersten Rendern an                                                                                                                                                 |
 | `src/components/ThemePicker.vue` | Menü in der Toolbar: Design (Material 2 / 3), Schema mit Farbmustern, Hell / Dunkel / System                                                                                                              |
 | `src/pages/IndexPage.vue`        | Komponenten im M3-Stil: Buttons, Felder, Auswahl, Karten, Chips, Tabs, Liste, Dialog, Snackbar, Menü, Tooltip                                                                                             |
 | `src/pages/ColorsPage.vue`       | alle Farbrollen des aktiven Designs mit den aktuellen Werten und die Typografie-Rollen                                                                                                                    |
@@ -60,7 +62,7 @@ Spezifität. Die M3-Baseline gibt es nur in MD3; in MD2 gilt dann Quasar Classic
 
 **Nur ein festes Design** statt Umschalter: in `app.scss`
 `@import './design-md3.css';` (oder `design-md2.css`) eintragen und in
-`useTheme.js` die `?inline`-Importe samt `applyDesign()` entfernen.
+`useTheme.ts` die `?inline`-Importe samt `applyDesign()` entfernen.
 
 Die CSS-Dateien werden aus `../theming` importiert, damit die Demo immer den
 aktuellen Stand zeigt. Für eine eigenständige App kopierst du

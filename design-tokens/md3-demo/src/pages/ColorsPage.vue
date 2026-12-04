@@ -42,7 +42,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 
-import { useTheme } from '@/composables/useTheme.js'
+import { useTheme } from '@/composables/useTheme'
 
 const $q = useQuasar()
 const { design, schemes, activeScheme } = useTheme()

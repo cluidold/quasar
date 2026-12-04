@@ -49,7 +49,7 @@
 import { ref } from 'vue'
 
 import ThemePicker from '@/components/ThemePicker.vue'
-import { useTheme } from '@/composables/useTheme.js'
+import { useTheme } from '@/composables/useTheme'
 
 const { setDarkMode } = useTheme()
 const drawer = ref(false)
