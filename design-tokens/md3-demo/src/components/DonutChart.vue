@@ -1,50 +1,57 @@
 <template>
-  <div class="donut-chart row items-center">
-    <div class="donut-chart__plot" @mouseleave="hover = null">
-      <svg viewBox="0 0 120 120" role="img" :aria-label="ariaLabel">
-        <circle class="donut-chart__track" cx="60" cy="60" :r="R" />
-        <circle
+  <div class="donut-chart-wrap">
+    <div class="donut-chart row items-center">
+      <div class="donut-chart__plot" @mouseleave="hover = null">
+        <svg viewBox="0 0 120 120" role="img" :aria-label="ariaLabel">
+          <circle class="donut-chart__track" cx="60" cy="60" :r="R" />
+          <circle
+            v-for="(arc, i) in arcs"
+            :key="arc.label"
+            class="donut-chart__arc"
+            :class="{ 'donut-chart__arc--dim': hover !== null && hover !== i }"
+            cx="60"
+            cy="60"
+            :r="R"
+            :stroke="arc.color"
+            :stroke-dasharray="`${arc.length} ${CIRCUMFERENCE}`"
+            :stroke-dashoffset="-arc.offset"
+            @mouseenter="hover = i"
+          />
+        </svg>
+        <div class="donut-chart__center">
+          <div class="text-headline-medium">{{ total }}</div>
+          <div class="text-label-medium">{{ centerLabel }}</div>
+        </div>
+        <div v-if="hovered" class="donut-chart__tooltip text-body-small">
+          <strong>{{ hovered.label }}</strong>
+          {{ hovered.value }} · {{ hovered.percent }}
+        </div>
+      </div>
+
+      <!-- legend: icon + label + value, identity never by color alone -->
+      <ul class="donut-chart__legend">
+        <li
           v-for="(arc, i) in arcs"
           :key="arc.label"
-          class="donut-chart__arc"
-          :class="{ 'donut-chart__arc--dim': hover !== null && hover !== i }"
-          cx="60"
-          cy="60"
-          :r="R"
-          :stroke="arc.color"
-          :stroke-dasharray="`${arc.length} ${CIRCUMFERENCE}`"
-          :stroke-dashoffset="-arc.offset"
+          class="row items-center no-wrap"
           @mouseenter="hover = i"
-        />
-      </svg>
-      <div class="donut-chart__center">
-        <div class="text-headline-medium">{{ total }}</div>
-        <div class="text-label-medium">{{ centerLabel }}</div>
-      </div>
-      <div v-if="hovered" class="donut-chart__tooltip text-body-small">
-        <strong>{{ hovered.label }}</strong>
-        {{ hovered.value }} · {{ hovered.percent }}
-      </div>
+          @mouseleave="hover = null"
+        >
+          <span class="donut-chart__key" :style="{ background: arc.color }" />
+          <q-icon
+            v-if="arc.icon"
+            :name="arc.icon"
+            size="18px"
+            class="q-mr-xs"
+          />
+          <span class="col ellipsis text-body-medium">{{ arc.label }}</span>
+          <span class="text-label-large">{{ arc.value }}</span>
+          <span class="donut-chart__percent text-body-small">{{
+            arc.percent
+          }}</span>
+        </li>
+      </ul>
     </div>
-
-    <!-- legend: icon + label + value, identity never by color alone -->
-    <ul class="donut-chart__legend">
-      <li
-        v-for="(arc, i) in arcs"
-        :key="arc.label"
-        class="row items-center no-wrap"
-        @mouseenter="hover = i"
-        @mouseleave="hover = null"
-      >
-        <span class="donut-chart__key" :style="{ background: arc.color }" />
-        <q-icon v-if="arc.icon" :name="arc.icon" size="18px" class="q-mr-xs" />
-        <span class="col ellipsis text-body-medium">{{ arc.label }}</span>
-        <span class="text-label-large">{{ arc.value }}</span>
-        <span class="donut-chart__percent text-body-small">{{
-          arc.percent
-        }}</span>
-      </li>
-    </ul>
   </div>
 </template>
 
@@ -100,6 +107,32 @@ const ariaLabel = computed(
 </script>
 
 <style lang="scss">
+.donut-chart-wrap {
+  container-type: inline-size;
+  height: 100%;
+}
+// narrow widget: smaller ring, legend stays beside it
+@container (max-width: 380px) {
+  .donut-chart.row {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+  .donut-chart .donut-chart__plot {
+    width: 112px;
+    height: 112px;
+  }
+  .donut-chart .donut-chart__legend {
+    flex: 1 1 auto;
+  }
+  .donut-chart__center .text-headline-medium {
+    font-size: 24px;
+    line-height: 28px;
+  }
+  .donut-chart__center .text-label-medium {
+    font-size: 10px;
+    line-height: 14px;
+  }
+}
 .donut-chart {
   gap: 16px 24px;
   justify-content: center;

@@ -189,3 +189,13 @@ const kpis: Record<string, Kpi> = {
 
 const kpi = computed(() => kpis[props.id])
 </script>
+
+<style lang="scss">
+// KPI tiles: 3 grid rows (128px); body without top padding so the number
+// and the trend line fit without a scrollbar
+.dashboard-kpi .dashboard-widget__body {
+  padding-top: 0;
+  padding-bottom: 10px;
+  overflow: hidden;
+}
+</style>
