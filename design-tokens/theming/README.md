@@ -11,7 +11,7 @@ flowchart LR
   D --> M["quasar-mapping.css<br/>--q-* = var(--ds-*)"]
   M --> Q[Quasar-Komponenten]
   B["quasar.variables.scss<br/>(Brücke Sass → CSS-Variablen)"] --> Q
-  S["schemes.css<br/>5 Farbschemata, light + dark"] --> Q
+  S["schemes.css<br/>6 Farbschemata, light + dark"] --> Q
 ```
 
 **Inhalt**
@@ -20,7 +20,7 @@ flowchart LR
 2. [Schnellstart](#2-schnellstart)
 3. [Beispiele](#3-beispiele)
 4. [Design-System aus Figma übernehmen](#4-design-system-aus-figma-übernehmen)
-5. [Die 5 Farbschemata](#5-die-5-farbschemata)
+5. [Die 6 Farbschemata](#5-die-6-farbschemata)
 6. [Alle CSS-Variablen](#6-alle-css-variablen)
 7. [Grenzen und Hinweise](#7-grenzen-und-hinweise)
 8. [Dateien und Befehle](#8-dateien-und-befehle)
@@ -317,7 +317,7 @@ erneut auszuführen. Mapping und App-Code bleiben unverändert.
 Quasar ergibt mit Quasars eigenen Tokens dieselbe Darstellung wie Quasar ohne
 Theme, in Light und Dark.
 
-## 5. Die 5 Farbschemata
+## 5. Die 6 Farbschemata
 
 | Schema | Charakter | Light | Dark |
 | --- | --- | --- | --- |
@@ -326,6 +326,16 @@ Theme, in Light und Dark.
 | **Forest** | Grün, Moos, Terrakotta; warme Neutraltöne | ![forest light](img/forest-light.png) | ![forest dark](img/forest-dark.png) |
 | **Berry** | Violett, Magenta, Türkis | ![berry light](img/berry-light.png) | ![berry dark](img/berry-dark.png) |
 | **Graphite** | fast monochromes Schiefergrau, ein oranger Akzent; für datenlastige Apps | ![graphite light](img/graphite-light.png) | ![graphite dark](img/graphite-dark.png) |
+| **Noir Gold** | Schwarz und Graphitgrau mit Gold `#cca862` als einziger Markenfarbe | ![gold light](img/gold-light.png) | ![gold dark](img/gold-dark.png) |
+
+**Exakte Markenfarbe:** Eine Rolle kann mit `exact` einen festen Hex-Wert
+bekommen, wie das Gold von Noir Gold. Er wird unverändert verwendet, wo er die
+Kontrastziele erfüllt, sonst der nächstliegende passende Ton derselben
+Farbe. Bei `#cca862`:
+- **Light:** `#906e26`. Das helle Gold erreicht auf Weiß nur 2,2:1 und taugt
+  dort weder als Textfarbe noch unter weißer Schrift.
+- **Dark:** `#d2af69`. `#cca862` erfüllt hier WCAG (7,9:1), verfehlt aber
+  knapp das APCA-Ziel (Lc 57 statt 60).
 
 Alle Hex-Werte und jede einzelne Kontrastmessung stehen in [KONTRAST.md](KONTRAST.md).
 Die Demo-Seite `demo/dist/index.html` zum Durchklicken erzeugt
@@ -426,7 +436,7 @@ steht in **[VARIABLEN.md](VARIABLEN.md)** (generiert). Hier die Übersicht:
 | Datei | Zweck |
 | --- | --- |
 | `dist/quasar.variables.scss` | Brücke Sass → CSS-Variablen; nach `src/css/` kopieren |
-| `dist/schemes.css` | alle 5 Schemata, umschaltbar über `<html data-scheme="…">` |
+| `dist/schemes.css` | alle 6 Schemata, umschaltbar über `<html data-scheme="…">` |
 | `dist/schemes/<id>.css` | ein einzelnes Schema (Light auf `:root`, Dark auf `body.body--dark`) |
 | `dist/theme-base.css` | wendet `--app-*` an: Body-Farben, Beschriftung auf Markenflächen, Feldrahmen |
 | `dist/figma/design-tokens.css` | Beispiel: Tokens-Studio-Export als CSS (`--ds-*`) |
@@ -436,7 +446,7 @@ steht in **[VARIABLEN.md](VARIABLEN.md)** (generiert). Hier die Übersicht:
 | `VARIABLEN.md` / `KONTRAST.md` | Referenz aller Variablen / Kontrastbericht (generiert) |
 | `schemes.config.mjs` | Definition der Schemata (Farbton und Sättigung je Rolle) |
 | `md3/quasarmdv3.css` | Quasar im Material Design 3, siehe [`md3/README.md`](md3/README.md) |
-| `md3/quasarmdv3-schemes.css` | die 5 Schemata als M3-Farbschemata, für `quasarmdv3.css` |
+| `md3/quasarmdv3-schemes.css` | die 6 Schemata als M3-Farbschemata, für `quasarmdv3.css` |
 | `../md3-demo/` | Demo-App (Yarn 4): MD3 + Schema-Auswahl + Hell/Dunkel |
 
 ```bash

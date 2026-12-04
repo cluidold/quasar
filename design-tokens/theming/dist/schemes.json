@@ -243,5 +243,54 @@
       "warning": "#eca52c",
       "on-warning": "#0c1015"
     }
+  },
+  {
+    "id": "gold",
+    "name": "Noir Gold",
+    "description": "Black and graphite grays with a single gold (#cca862) brand color.",
+    "light": {
+      "bg": "#fbfaf8",
+      "surface": "#ffffff",
+      "text": "#1c1a16",
+      "separator": "#e0deda",
+      "textMuted": "#77736d",
+      "border": "#94918c",
+      "primary": "#906e26",
+      "on-primary": "#ffffff",
+      "secondary": "#7a7366",
+      "on-secondary": "#ffffff",
+      "accent": "#7e734a",
+      "on-accent": "#ffffff",
+      "positive": "#49804b",
+      "on-positive": "#ffffff",
+      "negative": "#c64a47",
+      "on-negative": "#ffffff",
+      "info": "#3f7a9b",
+      "on-info": "#ffffff",
+      "warning": "#b45c04",
+      "on-warning": "#ffffff"
+    },
+    "dark": {
+      "bg": "#110f0c",
+      "surface": "#1b1916",
+      "text": "#f3f1ef",
+      "separator": "#34332f",
+      "textMuted": "#b6b3ad",
+      "border": "#9a9792",
+      "primary": "#d2af69",
+      "on-primary": "#110f0c",
+      "secondary": "#bab3a4",
+      "on-secondary": "#110f0c",
+      "accent": "#bfb388",
+      "on-accent": "#110f0c",
+      "positive": "#87c188",
+      "on-positive": "#110f0c",
+      "negative": "#ff968e",
+      "on-negative": "#110f0c",
+      "info": "#7ebbde",
+      "on-info": "#110f0c",
+      "warning": "#fa9c57",
+      "on-warning": "#110f0c"
+    }
   }
 ]

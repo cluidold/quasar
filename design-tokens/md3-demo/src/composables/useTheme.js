@@ -2,7 +2,7 @@
 //
 //   const { schemes, scheme, setScheme, darkMode, setDarkMode } = useTheme()
 //
-// scheme: 'baseline' (M3 default) or one of the five theming schemes,
+// scheme: 'baseline' (M3 default) or one of the theming schemes,
 // applied as <html data-scheme="…"> (see quasarmdv3-schemes.css).
 // darkMode: 'auto' (follow the OS), 'light' or 'dark' – Quasar's Dark plugin.
 

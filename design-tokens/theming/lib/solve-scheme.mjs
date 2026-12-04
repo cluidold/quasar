@@ -63,10 +63,18 @@ export function solveScheme (scheme) {
     }).hex
     light[ `on-${ r }` ] = '#ffffff'
     // dark: darkest (most saturated) tone readable on dark surfaces and under dark labels
-    dark[ r ] = solveLightness({
-      h, C, prefer: 'dark',
-      ok: hex => both(TARGETS.ui, dark)(hex) && passes(TARGETS.ui, dark.bg, hex)
-    }).hex
+    const darkOk = hex => both(TARGETS.ui, dark)(hex) && passes(TARGETS.ui, dark.bg, hex)
+    // an exact brand color is used as is where it passes; otherwise (and in
+    // light mode, which needs a darker tone for white labels and text on
+    // white) the nearest passing tone of its hue
+    const { exact } = scheme.roles[ r ]
+    if (exact !== void 0 && darkOk(exact)) dark[ r ] = exact
+    else {
+      dark[ r ] = solveLightness({ h, C, prefer: 'dark', ok: darkOk }).hex
+      if (exact !== void 0) {
+        console.warn(`note: ${ scheme.id } ${ r } ${ exact } misses the dark-mode targets (WCAG ${ TARGETS.ui.wcag } + APCA ${ TARGETS.ui.apca }); using ${ dark[ r ] }`)
+      }
+    }
     dark[ `on-${ r }` ] = dark.bg
   }
 

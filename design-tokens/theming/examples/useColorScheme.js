@@ -11,7 +11,8 @@ export const SCHEMES = [
   { id: 'ocean', label: 'Ocean' },
   { id: 'forest', label: 'Forest' },
   { id: 'berry', label: 'Berry' },
-  { id: 'graphite', label: 'Graphite' }
+  { id: 'graphite', label: 'Graphite' },
+  { id: 'gold', label: 'Noir Gold' }
 ]
 
 const STORAGE_KEY = 'color-scheme'

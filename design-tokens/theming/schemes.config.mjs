@@ -16,6 +16,12 @@ export const TARGETS = {
   nonText: { wcag: 3, apca: 45 }
 }
 
+// A role may name an `exact` brand color (hex), used unchanged where it
+// meets the targets: the M3 dark-mode primary and light-mode
+// primary-container (md3/schemes.mjs fails otherwise) and the MD2 dark-mode
+// tone (build.mjs falls back to the nearest passing tone and says so).
+// Light mode derives a darker tone of the same hue (h / C should match it).
+
 export const SCHEMES = [
   {
     id: 'classic',
@@ -90,6 +96,22 @@ export const SCHEMES = [
       negative: { h: 25, C: 0.19 },
       info: { h: 235, C: 0.11 },
       warning: { h: 75, C: 0.15 }
+    }
+  },
+  {
+    id: 'gold',
+    name: 'Noir Gold',
+    description: 'Black and graphite grays with a single gold (#cca862) brand color.',
+    neutral: { h: 83, C: 0.004 },
+    roles: {
+      // #cca862 = oklch(0.749 0.098 82.9)
+      primary: { h: 83, C: 0.098, exact: '#cca862' },
+      secondary: { h: 83, C: 0.022 },
+      accent: { h: 95, C: 0.06 },
+      positive: { h: 145, C: 0.1 },
+      negative: { h: 25, C: 0.16 },
+      info: { h: 235, C: 0.08 },
+      warning: { h: 55, C: 0.14 }
     }
   }
 ]

@@ -75,10 +75,10 @@ Für Farben, die M3 nicht kennt, gibt es eigene Tokens:
 `on-…-container`. [`tones.mjs`](tones.mjs) berechnet sie nach dem Tonsystem
 von M3 (Ton 40/80, 100/20, 90/30, 30/90).
 
-## Die 5 Farbschemata als M3-Schemata
+## Die 6 Farbschemata als M3-Schemata
 
-[`quasarmdv3-schemes.css`](quasarmdv3-schemes.css) macht aus den 5
-Theming-Schemata (Classic, Ocean, Forest, Berry, Graphite) vollständige
+[`quasarmdv3-schemes.css`](quasarmdv3-schemes.css) macht aus den 6
+Theming-Schemata (Classic, Ocean, Forest, Berry, Graphite, Noir Gold) vollständige
 M3-Farbschemata in Light und Dark. Du lädst die Datei nach `quasarmdv3.css`
 und wählst ein Schema mit `<html data-scheme="ocean">`. Ohne das Attribut gilt
 die M3-Baseline.
@@ -86,7 +86,11 @@ die M3-Baseline.
 [`schemes.mjs`](schemes.mjs) erzeugt aus den Farbtönen jedes Schemas die
 M3-Tonpaletten und vergibt jede Rolle mit dem Ton, den M3 dafür vorsieht
 (z. B. `primary` 40/80, `surface` 98/6). Das Skript bricht ab, wenn eines der
-480 Farbpaare (48 je Schema und Modus) WCAG 2.2 verfehlt.
+576 Farbpaare (48 je Schema und Modus) WCAG 2.2 verfehlt.
+Bei Noir Gold steht das exakte Gold `#cca862` im Dark Mode als `primary`
+und im Light Mode als `primary-container` (mit schwarzer Beschriftung).
+`primary` ist im Light Mode der dunklere Ton `#7a5904`, weil das helle Gold
+auf hellen Flächen als Text- und Rahmenfarbe nicht reicht.
 `quasarmdv3-schemes.json` enthält alle Werte, etwa für eine Schema-Auswahl.
 
 Eine fertige App mit Schema-Auswahl und Hell/Dunkel/System liegt in
@@ -198,7 +202,7 @@ Klasse `text-headline-medium`.
 
 ```bash
 node design-tokens/theming/md3/build.mjs                 # quasarmdv3.css erzeugen
-node design-tokens/theming/md3/schemes.mjs               # 5 Schemata als M3 (+ Kontrastprüfung)
+node design-tokens/theming/md3/schemes.mjs               # 6 Schemata als M3 (+ Kontrastprüfung)
 node design-tokens/theming/md3/verify.mjs --screenshots  # prüfen + Screenshots
 ```
 

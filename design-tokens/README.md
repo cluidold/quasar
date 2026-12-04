@@ -55,7 +55,7 @@ variant bound to the variables and elevation effect styles above. So far:
 ## Theming guide (Deutsch)
 
 [`theming/README.md`](theming/README.md): Quasar über CSS-Variablen anpassen,
-Figma-Tokens anwenden, 5 kontrastgeprüfte Farbschemata (Light + Dark) und eine
+Figma-Tokens anwenden, 6 kontrastgeprüfte Farbschemata (Light + Dark) und eine
 Referenz aller CSS-Variablen ([`theming/VARIABLEN.md`](theming/VARIABLEN.md)).
 
 [`theming/md3/`](theming/md3/README.md): `quasarmdv3.css`, Quasar im Material

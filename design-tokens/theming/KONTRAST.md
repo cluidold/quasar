@@ -25,6 +25,8 @@ geprüft. Der Build bricht ab, wenn ein Wert ein Ziel verfehlt.
 | Berry | dark | `#120d15` | `#1c1720` | `#f4f0f8` | `#bca6ff` | `#ff8fc6` | `#2fc6be` | `#5dc879` | `#ff9592` | `#64baff` | `#eca52c` |
 | Graphite | light | `#f8fafd` | `#ffffff` | `#161b22` | `#66748c` | `#4e76a0` | `#bb5600` | `#188440` | `#d33b3c` | `#187ba9` | `#9d6900` |
 | Graphite | dark | `#0c1015` | `#161a1f` | `#eff2f7` | `#a5b5ce` | `#8cb7e5` | `#ff995c` | `#65c77d` | `#ff968e` | `#64bded` | `#eca52c` |
+| Noir Gold | light | `#fbfaf8` | `#ffffff` | `#1c1a16` | `#906e26` | `#7a7366` | `#7e734a` | `#49804b` | `#c64a47` | `#3f7a9b` | `#b45c04` |
+| Noir Gold | dark | `#110f0c` | `#1b1916` | `#f3f1ef` | `#d2af69` | `#bab3a4` | `#bfb388` | `#87c188` | `#ff968e` | `#7ebbde` | `#fa9c57` |
 
 ## Quasar Classic
 
@@ -365,3 +367,71 @@ Near-monochrome slate primary with a single orange accent, for data-dense apps.
 | warning als Text / Seite | `#eca52c` | `#0c1015` | 9,07:1 | 61 | ui ✅ |
 | warning als Text / Fläche | `#eca52c` | `#161a1f` | 8,31:1 | 60 | ui ✅ |
 | on-warning / warning | `#0c1015` | `#eca52c` | 9,07:1 | 62 | ui ✅ |
+
+## Noir Gold
+
+Black and graphite grays with a single gold (#cca862) brand color.
+
+### Light
+
+| Paarung | Vordergrund | Hintergrund | WCAG | APCA Lc | Stufe |
+| --- | --- | --- | --- | --- | --- |
+| Text / Seite | `#1c1a16` | `#fbfaf8` | 16,66:1 | 101 | text ✅ |
+| Text / Fläche | `#1c1a16` | `#ffffff` | 17,37:1 | 104 | text ✅ |
+| Sekundärtext / Seite | `#77736d` | `#fbfaf8` | 4,52:1 | 70 | ui ✅ |
+| Sekundärtext / Fläche | `#77736d` | `#ffffff` | 4,71:1 | 73 | ui ✅ |
+| Rahmen (Inputs) / Seite | `#94918c` | `#fbfaf8` | 3,01:1 | 56 | nonText ✅ |
+| Rahmen (Inputs) / Fläche | `#94918c` | `#ffffff` | 3,14:1 | 58 | nonText ✅ |
+| primary als Text / Seite | `#906e26` | `#fbfaf8` | 4,53:1 | 70 | ui ✅ |
+| primary als Text / Fläche | `#906e26` | `#ffffff` | 4,73:1 | 73 | ui ✅ |
+| on-primary / primary | `#ffffff` | `#906e26` | 4,73:1 | 78 | ui ✅ |
+| secondary als Text / Seite | `#7a7366` | `#fbfaf8` | 4,50:1 | 70 | ui ✅ |
+| secondary als Text / Fläche | `#7a7366` | `#ffffff` | 4,70:1 | 73 | ui ✅ |
+| on-secondary / secondary | `#ffffff` | `#7a7366` | 4,70:1 | 78 | ui ✅ |
+| accent als Text / Seite | `#7e734a` | `#fbfaf8` | 4,54:1 | 70 | ui ✅ |
+| accent als Text / Fläche | `#7e734a` | `#ffffff` | 4,73:1 | 73 | ui ✅ |
+| on-accent / accent | `#ffffff` | `#7e734a` | 4,73:1 | 78 | ui ✅ |
+| positive als Text / Seite | `#49804b` | `#fbfaf8` | 4,50:1 | 70 | ui ✅ |
+| positive als Text / Fläche | `#49804b` | `#ffffff` | 4,70:1 | 72 | ui ✅ |
+| on-positive / positive | `#ffffff` | `#49804b` | 4,70:1 | 78 | ui ✅ |
+| negative als Text / Seite | `#c64a47` | `#fbfaf8` | 4,50:1 | 69 | ui ✅ |
+| negative als Text / Fläche | `#c64a47` | `#ffffff` | 4,70:1 | 72 | ui ✅ |
+| on-negative / negative | `#ffffff` | `#c64a47` | 4,70:1 | 77 | ui ✅ |
+| info als Text / Seite | `#3f7a9b` | `#fbfaf8` | 4,51:1 | 70 | ui ✅ |
+| info als Text / Fläche | `#3f7a9b` | `#ffffff` | 4,70:1 | 72 | ui ✅ |
+| on-info / info | `#ffffff` | `#3f7a9b` | 4,70:1 | 78 | ui ✅ |
+| warning als Text / Seite | `#b45c04` | `#fbfaf8` | 4,50:1 | 69 | ui ✅ |
+| warning als Text / Fläche | `#b45c04` | `#ffffff` | 4,69:1 | 72 | ui ✅ |
+| on-warning / warning | `#ffffff` | `#b45c04` | 4,69:1 | 77 | ui ✅ |
+
+### Dark
+
+| Paarung | Vordergrund | Hintergrund | WCAG | APCA Lc | Stufe |
+| --- | --- | --- | --- | --- | --- |
+| Text / Seite | `#f3f1ef` | `#110f0c` | 16,98:1 | 98 | text ✅ |
+| Text / Fläche | `#f3f1ef` | `#1b1916` | 15,57:1 | 98 | text ✅ |
+| Sekundärtext / Seite | `#b6b3ad` | `#110f0c` | 9,15:1 | 61 | ui ✅ |
+| Sekundärtext / Fläche | `#b6b3ad` | `#1b1916` | 8,39:1 | 60 | ui ✅ |
+| Rahmen (Inputs) / Seite | `#9a9792` | `#110f0c` | 6,57:1 | 46 | nonText ✅ |
+| Rahmen (Inputs) / Fläche | `#9a9792` | `#1b1916` | 6,03:1 | 45 | nonText ✅ |
+| primary als Text / Seite | `#d2af69` | `#110f0c` | 9,18:1 | 61 | ui ✅ |
+| primary als Text / Fläche | `#d2af69` | `#1b1916` | 8,42:1 | 60 | ui ✅ |
+| on-primary / primary | `#110f0c` | `#d2af69` | 9,18:1 | 63 | ui ✅ |
+| secondary als Text / Seite | `#bab3a4` | `#110f0c` | 9,18:1 | 61 | ui ✅ |
+| secondary als Text / Fläche | `#bab3a4` | `#1b1916` | 8,41:1 | 60 | ui ✅ |
+| on-secondary / secondary | `#110f0c` | `#bab3a4` | 9,18:1 | 63 | ui ✅ |
+| accent als Text / Seite | `#bfb388` | `#110f0c` | 9,13:1 | 61 | ui ✅ |
+| accent als Text / Fläche | `#bfb388` | `#1b1916` | 8,37:1 | 60 | ui ✅ |
+| on-accent / accent | `#110f0c` | `#bfb388` | 9,13:1 | 62 | ui ✅ |
+| positive als Text / Seite | `#87c188` | `#110f0c` | 9,12:1 | 61 | ui ✅ |
+| positive als Text / Fläche | `#87c188` | `#1b1916` | 8,36:1 | 60 | ui ✅ |
+| on-positive / positive | `#110f0c` | `#87c188` | 9,12:1 | 62 | ui ✅ |
+| negative als Text / Seite | `#ff968e` | `#110f0c` | 9,12:1 | 61 | ui ✅ |
+| negative als Text / Fläche | `#ff968e` | `#1b1916` | 8,36:1 | 60 | ui ✅ |
+| on-negative / negative | `#110f0c` | `#ff968e` | 9,12:1 | 63 | ui ✅ |
+| info als Text / Seite | `#7ebbde` | `#110f0c` | 9,16:1 | 61 | ui ✅ |
+| info als Text / Fläche | `#7ebbde` | `#1b1916` | 8,39:1 | 60 | ui ✅ |
+| on-info / info | `#110f0c` | `#7ebbde` | 9,16:1 | 63 | ui ✅ |
+| warning als Text / Seite | `#fa9c57` | `#110f0c` | 9,07:1 | 61 | ui ✅ |
+| warning als Text / Fläche | `#fa9c57` | `#1b1916` | 8,32:1 | 60 | ui ✅ |
+| on-warning / warning | `#110f0c` | `#fa9c57` | 9,07:1 | 62 | ui ✅ |
