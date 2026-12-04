@@ -1,5 +1,5 @@
 <template>
-  <q-page class="dashboard q-pa-md">
+  <q-page class="dashboard q-pa-md" :style-fn="minHeightPage">
     <div class="dashboard__head row items-end q-mb-sm q-gutter-sm">
       <div class="col">
         <div class="text-headline-small">Guten Morgen</div>
@@ -55,6 +55,7 @@
       :is-resizable="editing"
       vertical-compact
       use-css-transforms
+      :transform-scale="pageScale"
       class="dashboard__grid"
       :class="{ 'dashboard__grid--editing': editing }"
     >
@@ -97,9 +98,12 @@ import { GridItem, GridLayout } from 'grid-layout-plus'
 
 import DashboardWidgetContent from '@/components/DashboardWidgetContent.vue'
 import { useDashboardLayout } from '@/composables/useDashboardLayout'
+import { minHeightPage, useScale } from '@/composables/useScale'
 import { clients } from '@/data/demo'
 
 const $q = useQuasar()
+// mouse deltas are screen px, the grid works in (zoomed) CSS px
+const { pageScale } = useScale()
 const { layout, reset } = useDashboardLayout()
 
 const editing = ref(false)

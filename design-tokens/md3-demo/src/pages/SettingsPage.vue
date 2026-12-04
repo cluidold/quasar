@@ -2,16 +2,101 @@
   <FullHeightPage>
     <PaneSplitter storage-key="settings" :initial="38" :limits="[25, 60]">
       <template #before>
-        <DetailPane title="Kompakte Darstellung (dense)">
-          <template #toolbar>
-            <div class="text-body-medium text-on-surface-variant">
+        <DetailPane title="Darstellung">
+          <q-list>
+            <q-item-label header>Skalierung</q-item-label>
+            <q-item class="settings__scale">
+              <q-item-section avatar><q-icon name="zoom_in" /></q-item-section>
+              <q-item-section>
+                <q-item-label
+                  >Seitenskalierung
+                  <span class="text-on-surface-variant" data-page-scale-value>{{
+                    percent(scaleDraft)
+                  }}</span></q-item-label
+                >
+                <q-item-label caption
+                  >Vergrößert oder verkleinert die ganze Oberfläche (Text,
+                  Symbole, Abstände)</q-item-label
+                >
+                <div class="row items-center no-wrap q-gutter-x-sm">
+                  <q-btn
+                    flat
+                    round
+                    icon="remove"
+                    aria-label="Kleiner"
+                    :disable="pageScale <= PAGE_SCALE.min"
+                    @click="setPageScale(pageScale - PAGE_SCALE.step)"
+                  />
+                  <!-- applied on release: zooming while dragging would move
+                       the slider away under the pointer -->
+                  <q-slider
+                    v-model="scaleDraft"
+                    class="col"
+                    :min="PAGE_SCALE.min"
+                    :max="PAGE_SCALE.max"
+                    :step="PAGE_SCALE.step"
+                    :markers="0.1"
+                    label
+                    :label-value="percent(scaleDraft)"
+                    aria-label="Seitenskalierung"
+                    data-page-scale
+                    @change="setPageScale"
+                  />
+                  <q-btn
+                    flat
+                    round
+                    icon="add"
+                    aria-label="Größer"
+                    :disable="pageScale >= PAGE_SCALE.max"
+                    @click="setPageScale(pageScale + PAGE_SCALE.step)"
+                  />
+                </div>
+              </q-item-section>
+            </q-item>
+            <q-item>
+              <q-item-section avatar
+                ><q-icon name="format_size"
+              /></q-item-section>
+              <q-item-section>
+                <q-item-label>Schriftgröße</q-item-label>
+                <q-item-label caption
+                  >Nur der Text, wie die Schriftgröße unter
+                  Android</q-item-label
+                >
+                <q-btn-toggle
+                  :model-value="textSize"
+                  spread
+                  no-caps
+                  outline
+                  class="settings__text-size q-mt-sm"
+                  toggle-color="secondary-container"
+                  toggle-text-color="on-secondary-container"
+                  :options="textSizeOptions"
+                  data-text-size
+                  @update:model-value="setTextSize"
+                >
+                  <template v-for="t in TEXT_SIZES" :key="t.value" #[t.value]>
+                    <div class="column items-center">
+                      <span
+                        class="settings__text-sample"
+                        :style="{ fontSize: `${t.factor * 20}px` }"
+                        aria-hidden="true"
+                        >Aa</span
+                      >
+                      <span>{{ t.label }}</span>
+                    </div>
+                  </template>
+                </q-btn-toggle>
+              </q-item-section>
+            </q-item>
+
+            <q-separator spaced />
+            <q-item-label header>Kompakte Darstellung (dense)</q-item-label>
+            <q-item-label caption class="settings__hint">
               Setzt die Eigenschaft <code>dense</code> als Standard für alle
               Quasar-Komponenten der Gruppe. Ein im Code gesetztes
               <code>dense</code> hat Vorrang.
-            </div>
-          </template>
-
-          <q-list>
+            </q-item-label>
             <q-item tag="label" clickable class="settings__all">
               <q-item-section avatar
                 ><q-icon name="density_small"
@@ -60,8 +145,8 @@
                 color="primary"
                 icon="restart_alt"
                 label="Zurücksetzen"
-                :disable="all === false"
-                @click="setAll(false)"
+                :disable="all === false && isDefault"
+                @click="resetAll"
               />
             </div>
           </template>
@@ -252,13 +337,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { QTableColumn } from 'quasar'
 
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
 import { useDensity } from '@/composables/useDensity'
+import { PAGE_SCALE, TEXT_SIZES, useScale } from '@/composables/useScale'
 import { clients } from '@/data/demo'
 import type { Client } from '@/data/demo'
 
@@ -266,6 +352,31 @@ const { groups, state, all, set, setAll } = useDensity()
 const denseCount = computed(
   () => groups.filter(g => state[g.id] === true).length
 )
+
+const {
+  pageScale,
+  textSize,
+  setPageScale,
+  setTextSize,
+  isDefault,
+  reset: resetScale
+} = useScale()
+// slider position while dragging; the scale follows on release
+const scaleDraft = ref(pageScale.value)
+watch(pageScale, v => {
+  scaleDraft.value = v
+})
+const percent = (v: number) => `${Math.round(v * 100)} %`
+const textSizeOptions = TEXT_SIZES.map(t => ({
+  value: t.value,
+  slot: t.value,
+  'aria-label': t.label
+}))
+
+function resetAll() {
+  setAll(false)
+  resetScale()
+}
 
 const period = ref('w')
 const text = ref('Quasar')
@@ -302,6 +413,20 @@ const tree = [
 <style lang="scss">
 .settings__all {
   margin-top: 8px;
+}
+.settings__hint {
+  padding: 0 16px 8px;
+}
+.settings__scale .q-slider {
+  min-width: 0;
+}
+.settings__text-size .q-btn {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.settings__text-sample {
+  line-height: 1.2;
+  font-weight: 500;
 }
 .settings__preview {
   padding: 8px 16px 24px;

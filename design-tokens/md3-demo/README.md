@@ -15,6 +15,9 @@ Verwaltungsoberfläche:
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück
 - **Einstellungen:** `dense` pro Komponentengruppe oder für alle („Alle
   kompakt“) als Standard der App, mit Live-Vorschau
+- **Skalierung:** Seitenskalierung per Slider (80–150 %, ganze Oberfläche)
+  und Schriftgröße Klein / Mittel / Groß wie unter Android (nur Text),
+  beides gespeichert
 - **Detailseiten mit 1, 2 und 3 Spalten:** die Spalten sind genau so hoch
   wie der sichtbare Bereich, mit Splitter verstellbar (Breite wird
   gespeichert); jede Spalte scrollt ihren Inhalt selbst
@@ -45,8 +48,10 @@ Verwaltungsoberfläche:
 | ![Detail History](screenshots/master-detail-history.png)  |                                                            |
 | **Einstellungen:** Standard                               | **Einstellungen:** Alle kompakt                            |
 | ![Einstellungen](screenshots/settings-default.png)        | ![Alle kompakt](screenshots/settings-dense-all.png)        |
-| **Alle kompakt:** Rollen                                  |                                                            |
-| ![Rollen kompakt](screenshots/dense-roles.png)            |                                                            |
+| **Alle kompakt:** Rollen                                  | **Skalierung:** 125 %, Schrift groß                        |
+| ![Rollen kompakt](screenshots/dense-roles.png)            | ![Skalierung 125 %](screenshots/settings-scale.png)        |
+| **Skalierung:** 80 %, Schrift klein                       |                                                            |
+| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)    |                                                            |
 | **Material 2:** 3 Spalten                                 | **Handy**                                                  |
 | ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)                 |
 
@@ -97,6 +102,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/pages/DashboardPage.vue`                                          | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                    |
 | `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                              |
 | `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout                                                                                                                            |
+| `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                             |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
 | `src/pages/PosConfigPage.vue`                                          | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                 |
@@ -146,6 +152,22 @@ die Klasse `sticky-header-table` und eine `body-class` am `DetailPane` mit
 ohne eigenes `dense` der Einstellung; `dense` bzw. `:dense="false"` im
 Template hat weiterhin Vorrang. Betroffen sind auch Quasar-interne
 Bausteine ohne festes `dense`, z. B. die Blätter-Buttons der Tabelle.
+
+## Skalierung in einer eigenen App
+
+`useScale.ts` und `boot/scale.ts` übernehmen, `'scale'` in
+`quasar.config.js` unter `boot` eintragen und die Regeln für `.q-layout` und
+`body` aus `css/app.scss` kopieren.
+
+- **Seitenskalierung** setzt CSS `zoom` auf `<html>`. Quasar misst die
+  Fensterhöhe ungezoomt: Seiten mit voller Höhe nehmen deshalb
+  `viewportHeight` statt des `height`-Arguments der `style-fn` (siehe
+  `FullHeightPage.vue`), andere Seiten `:style-fn="minHeightPage"`. Ein
+  `GridLayout` braucht `:transform-scale="pageScale"`, sonst stimmt
+  Ziehen/Größe ändern nicht.
+- **Schriftgröße** ändert die Schriftgröße von `<html>`. Die MD3-Typografie
+  und Quasars Textklassen sind in `rem` und wachsen mit; feste Maße
+  (Feldhöhen, Symbole, Abstände) bleiben gleich.
 
 ## Eigenes Schema
 

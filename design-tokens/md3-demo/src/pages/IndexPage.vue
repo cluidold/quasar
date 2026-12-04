@@ -1,5 +1,5 @@
 <template>
-  <q-page class="demo-page q-pa-md">
+  <q-page class="demo-page q-pa-md" :style-fn="minHeightPage">
     <div class="row q-col-gutter-xl">
       <div class="col-12 col-md-7">
         <div class="text-title-large demo-section-title">Buttons</div>
@@ -208,6 +208,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useQuasar } from 'quasar'
+
+import { minHeightPage } from '@/composables/useScale'
 
 const $q = useQuasar()
 

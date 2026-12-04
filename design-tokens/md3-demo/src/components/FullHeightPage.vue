@@ -7,8 +7,11 @@
 </template>
 
 <script setup lang="ts">
-const fitViewport = (offset: number, height: number) => ({
-  height: `${height - offset}px`
+import { viewportHeight } from '@/composables/useScale'
+
+// not QPage's `height` argument: that is unzoomed (see useScale.ts)
+const fitViewport = (offset: number) => ({
+  height: `${viewportHeight.value - offset}px`
 })
 </script>
 

@@ -6,6 +6,17 @@
 // For a fixed design, import src/css/design-md3.css (or design-md2.css)
 // here instead.
 
+// ---- page scale / text size (src/composables/useScale.ts) ----------------
+// <html> is zoomed; Quasar sets QLayout's min-height from the unzoomed
+// window height, which would make every page taller than the window
+.q-layout {
+  min-height: calc(100vh / var(--app-zoom, 1)) !important;
+}
+// Quasar's body text is 14px; as rem it follows the text size setting
+body {
+  font-size: 0.875rem;
+}
+
 .demo-section-title {
   margin: 32px 0 12px;
 }

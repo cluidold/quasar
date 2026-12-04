@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md">
+  <q-page class="q-pa-md" :style-fn="minHeightPage">
     <div class="text-headline-medium">{{ current.name }}</div>
     <div class="text-body-medium text-on-surface-variant q-mt-xs">
       {{ current.description }} –
@@ -42,6 +42,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 
+import { minHeightPage } from '@/composables/useScale'
 import { useTheme } from '@/composables/useTheme'
 
 const $q = useQuasar()
