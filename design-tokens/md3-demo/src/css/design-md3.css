@@ -1,0 +1,5 @@
+/* Design "MD3": Material Design 3 for Quasar + the color schemes as M3
+   schemes. Loaded by src/composables/useTheme.js (?inline) and switched on
+   or off at runtime. */
+@import '../../../theming/md3/quasarmdv3.css';
+@import '../../../theming/md3/quasarmdv3-schemes.css';

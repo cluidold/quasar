@@ -1,0 +1,97 @@
+/* The demo pages use a few M3 helpers (color roles, md3-* variants, type
+   roles). MD2 has no such roles, so in the MD2 design they fall back to
+   the nearest Quasar / theming equivalent instead of rendering unstyled. */
+
+/* color roles → brand colors and the scheme's --app-* semantics */
+.bg-primary-container {
+  background: var(--q-primary) !important;
+}
+.text-on-primary-container {
+  color: var(--app-on-primary, #fff) !important;
+}
+.bg-secondary-container {
+  background: var(--q-secondary) !important;
+}
+.text-on-secondary-container {
+  color: var(--app-on-secondary, #fff) !important;
+}
+.bg-surface {
+  background: var(--app-bg, #fff) !important;
+}
+.text-on-surface {
+  color: var(--app-text, #000) !important;
+}
+.text-on-surface-variant {
+  color: var(--app-text-muted, rgba(0, 0, 0, 0.54)) !important;
+}
+
+/* M3 button / card variants */
+.q-btn.md3-tonal {
+  background: var(--q-secondary);
+  color: var(--app-on-secondary, #fff);
+}
+.q-btn.md3-elevated {
+  background: var(--app-surface, #fff);
+  color: var(--q-primary);
+}
+.q-card.md3-filled {
+  background: color-mix(
+    in srgb,
+    var(--app-text, #000) 6%,
+    var(--app-surface, #fff)
+  );
+}
+
+/* M3 type roles → the matching Quasar typography */
+.text-display-large {
+  font-size: 6rem;
+  line-height: 6rem;
+  font-weight: 300;
+  letter-spacing: -0.01562em;
+}
+.text-headline-medium {
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+  font-weight: 400;
+  letter-spacing: 0.00735em;
+}
+.text-headline-small {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 400;
+}
+.text-title-large {
+  font-size: 1.25rem;
+  line-height: 2rem;
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+}
+.text-title-medium {
+  font-size: 1rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.00937em;
+}
+.text-body-medium {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.01786em;
+}
+.text-body-small {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.03333em;
+}
+.text-label-large {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.0892em;
+  text-transform: uppercase;
+}
+
+/* outline toggles (QBtnToggle) color their selected segment with
+   toggle-text-color – here an M3 on-container role; MD2 marks it in primary */
+.q-btn-toggle .q-btn--outline.text-on-secondary-container {
+  color: var(--q-primary) !important;
+  background: color-mix(in srgb, var(--q-primary) 12%, transparent) !important;
+}

@@ -3,14 +3,30 @@
     <q-tooltip>Farbschema &amp; Modus</q-tooltip>
     <q-menu anchor="bottom right" self="top right" class="theme-picker">
       <q-list style="min-width: 300px">
+        <q-item-label header>Design</q-item-label>
+        <div class="q-px-md q-pb-sm">
+          <q-btn-toggle
+            :model-value="design"
+            outline
+            no-caps
+            spread
+            toggle-color="secondary-container"
+            toggle-text-color="on-secondary-container"
+            :options="designs"
+            data-design-toggle
+            @update:model-value="setDesign"
+          />
+        </div>
+
+        <q-separator class="q-my-sm" />
         <q-item-label header>Farbschema</q-item-label>
         <q-item
           v-for="s in schemes"
           :key="s.id"
           v-close-popup
           clickable
-          :active="scheme === s.id"
-          :aria-current="scheme === s.id ? 'true' : undefined"
+          :active="activeScheme === s.id"
+          :aria-current="activeScheme === s.id ? 'true' : undefined"
           :data-scheme-option="s.id"
           @click="setScheme(s.id)"
         >
@@ -26,7 +42,7 @@
           <q-item-section>
             <q-item-label>{{ s.name }}</q-item-label>
           </q-item-section>
-          <q-item-section v-if="scheme === s.id" side>
+          <q-item-section v-if="activeScheme === s.id" side>
             <q-icon name="check" />
           </q-item-section>
         </q-item>
@@ -53,7 +69,16 @@
 <script setup>
 import { useTheme } from '@/composables/useTheme.js'
 
-const { schemes, scheme, setScheme, darkMode, setDarkMode } = useTheme()
+const {
+  designs,
+  design,
+  setDesign,
+  schemes,
+  activeScheme,
+  setScheme,
+  darkMode,
+  setDarkMode
+} = useTheme()
 
 const modes = [
   { value: 'light', label: 'Hell', icon: 'light_mode' },

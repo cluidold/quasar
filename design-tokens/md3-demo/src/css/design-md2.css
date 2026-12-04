@@ -1,0 +1,6 @@
+/* Design "MD2": Quasar's own Material Design 2 look with the custom
+   theming (color schemes + base rules). Loaded by
+   src/composables/useTheme.js (?inline) and switched on or off at runtime. */
+@import '../../../theming/dist/schemes.css';
+@import '../../../theming/dist/theme-base.css';
+@import './md2-compat.css';

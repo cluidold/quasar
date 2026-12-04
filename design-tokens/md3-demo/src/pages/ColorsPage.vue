@@ -2,20 +2,25 @@
   <q-page class="q-pa-md">
     <div class="text-headline-medium">{{ current.name }}</div>
     <div class="text-body-medium text-on-surface-variant q-mt-xs">
-      {{ current.description }} – {{ $q.dark.isActive ? 'Dunkel' : 'Hell' }}
+      {{ current.description }} –
+      {{ design === 'md3' ? 'Material 3' : 'Material 2' }},
+      {{ $q.dark.isActive ? 'Dunkel' : 'Hell' }}
     </div>
 
     <div v-for="group in groups" :key="group.title" class="q-mt-lg">
       <div class="text-title-medium q-mb-sm">{{ group.title }}</div>
       <div class="row q-col-gutter-sm">
         <div
-          v-for="role in group.roles"
-          :key="role.bg"
+          v-for="tile in group.tiles"
+          :key="tile.name"
           class="col-6 col-sm-4 col-md-3"
         >
-          <div class="color-tile" :class="[`bg-${role.bg}`, `text-${role.fg}`]">
-            <div class="text-label-large">{{ role.bg }}</div>
-            <div class="text-body-small">{{ colors[role.bg] }}</div>
+          <div
+            class="color-tile"
+            :style="{ background: `var(${tile.bg})`, color: `var(${tile.fg})` }"
+          >
+            <div class="text-weight-medium">{{ tile.name }}</div>
+            <div class="text-caption">{{ colors[tile.bg] }}</div>
           </div>
         </div>
       </div>
@@ -23,13 +28,11 @@
 
     <div class="text-title-medium q-mt-xl q-mb-sm">Typografie</div>
     <q-list bordered class="rounded-borders">
-      <q-item v-for="role in typescale" :key="role">
+      <q-item v-for="t in typography" :key="t.cls">
         <q-item-section>
-          <div :class="`text-${role}`" class="ellipsis">{{ label(role) }}</div>
+          <div :class="t.cls" class="ellipsis">{{ t.label }}</div>
         </q-item-section>
-        <q-item-section side class="text-body-small">
-          text-{{ role }}
-        </q-item-section>
+        <q-item-section side class="text-caption">{{ t.cls }}</q-item-section>
       </q-item>
     </q-list>
   </q-page>
@@ -42,10 +45,13 @@ import { useQuasar } from 'quasar'
 import { useTheme } from '@/composables/useTheme.js'
 
 const $q = useQuasar()
-const { schemes, scheme } = useTheme()
-const current = computed(() => schemes.find(s => s.id === scheme.value))
+const { design, schemes, activeScheme } = useTheme()
+const current = computed(() =>
+  schemes.value.find(s => s.id === activeScheme.value)
+)
 
-const accents = [
+// MD3: the M3 color roles; MD2: Quasar's brand colors + the --app-* semantics
+const md3Accents = [
   'primary',
   'secondary',
   'tertiary',
@@ -54,17 +60,25 @@ const accents = [
   'info',
   'warning'
 ]
-const groups = [
+const md3Var = role =>
+  ['positive', 'info', 'warning'].some(c => role.includes(c))
+    ? `--md-custom-color-${role}`
+    : `--md-sys-color-${role}`
+const md3Groups = [
   {
     title: 'Akzentfarben',
-    roles: accents.flatMap(r => [
-      { bg: r, fg: `on-${r}` },
-      { bg: `${r}-container`, fg: `on-${r}-container` }
+    tiles: md3Accents.flatMap(r => [
+      { name: r, bg: md3Var(r), fg: md3Var(`on-${r}`) },
+      {
+        name: `${r}-container`,
+        bg: md3Var(`${r}-container`),
+        fg: md3Var(`on-${r}-container`)
+      }
     ])
   },
   {
     title: 'Flächen',
-    roles: [
+    tiles: [
       'surface-container-lowest',
       'surface-container-low',
       'surface-container',
@@ -73,15 +87,50 @@ const groups = [
       'surface-dim',
       'surface-bright'
     ]
-      .map(bg => ({ bg, fg: 'on-surface' }))
+      .map(r => ({ name: r, bg: md3Var(r), fg: md3Var('on-surface') }))
       .concat([
-        { bg: 'surface-variant', fg: 'on-surface-variant' },
-        { bg: 'inverse-surface', fg: 'inverse-on-surface' }
+        {
+          name: 'surface-variant',
+          bg: md3Var('surface-variant'),
+          fg: md3Var('on-surface-variant')
+        },
+        {
+          name: 'inverse-surface',
+          bg: md3Var('inverse-surface'),
+          fg: md3Var('inverse-on-surface')
+        }
       ])
   }
 ]
+const md2Groups = [
+  {
+    title: 'Markenfarben',
+    tiles: [
+      'primary',
+      'secondary',
+      'accent',
+      'positive',
+      'negative',
+      'info',
+      'warning'
+    ].map(r => ({ name: r, bg: `--q-${r}`, fg: `--app-on-${r}` }))
+  },
+  {
+    title: 'Flächen & Text',
+    tiles: [
+      { name: 'app-bg', bg: '--app-bg', fg: '--app-text' },
+      { name: 'app-surface', bg: '--app-surface', fg: '--app-text' },
+      { name: 'app-text', bg: '--app-text', fg: '--app-bg' },
+      { name: 'app-text-muted', bg: '--app-text-muted', fg: '--app-bg' },
+      { name: 'app-border', bg: '--app-border', fg: '--app-bg' },
+      { name: 'app-separator', bg: '--app-separator', fg: '--app-text' },
+      { name: 'q-dark', bg: '--q-dark', fg: '--app-on-primary' }
+    ]
+  }
+]
+const groups = computed(() => (design.value === 'md3' ? md3Groups : md2Groups))
 
-const typescale = [
+const md3Type = [
   'display-large',
   'display-medium',
   'display-small',
@@ -98,27 +147,46 @@ const typescale = [
   'label-medium',
   'label-small'
 ]
-const label = role =>
-  role.replace('-', ' ').replace(/\b\w/g, c => c.toUpperCase())
+const md2Type = [
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'subtitle1',
+  'subtitle2',
+  'body1',
+  'body2',
+  'caption',
+  'overline'
+]
+const typography = computed(() =>
+  (design.value === 'md3' ? md3Type : md2Type).map(t => ({
+    cls: `text-${t}`,
+    label: t.replace('-', ' ').replace(/\b\w/g, c => c.toUpperCase())
+  }))
+)
 
-// the hex values as currently applied (scheme + mode)
+// the hex values as currently applied (design + scheme + mode)
 const colors = ref({})
 async function readColors() {
   await nextTick()
   const style = getComputedStyle(document.body)
-  const read = role =>
-    style.getPropertyValue(`--md-sys-color-${role}`).trim() ||
-    style.getPropertyValue(`--md-custom-color-${role}`).trim()
   colors.value = Object.fromEntries(
-    groups.flatMap(g => g.roles).map(r => [r.bg, read(r.bg)])
+    groups.value
+      .flatMap(g => g.tiles)
+      .map(t => [t.bg, style.getPropertyValue(t.bg).trim()])
   )
 }
-watch([scheme, () => $q.dark.isActive], readColors, { immediate: true })
+watch([design, activeScheme, () => $q.dark.isActive], readColors, {
+  immediate: true
+})
 </script>
 
 <style lang="scss" scoped>
 .color-tile {
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: 12px;
   padding: 12px 16px;
   min-height: 72px;
 }
