@@ -929,6 +929,49 @@ ${ [ ...Object.keys(BASELINE.light), ...Object.keys(customRoles('light')) ]
   color: ${ c('on-secondary-container') };
 }
 
+/* groups (QExpansionItem) in the drawer: pill headers, children indented */
+.q-drawer .q-expansion-item .q-item {
+  border-radius: ${ S }full);
+  margin: 0 12px;
+  padding-left: 16px;
+}
+
+/* ---- selected list item (QItem active): secondary container ------------- */
+.q-list .q-item.q-item--active {
+  background: ${ c('secondary-container') };
+  color: ${ c('on-secondary-container') };
+}
+
+/* ---- QTree: on-surface labels, outline-variant guides, pill selection --- */
+.q-tree {
+  color: ${ c('outline-variant') };
+}
+.q-tree__node-header-content,
+.q-tree--dark .q-tree__node-header-content {
+  color: ${ c('on-surface') };
+}
+.q-tree__arrow,
+.q-tree__spinner {
+  color: ${ c('on-surface-variant') };
+}
+.q-tree__node-header {
+  border-radius: ${ S }full);
+  padding: 4px 12px 4px 4px;
+}
+.q-tree__node-header.q-tree__node--selected {
+  background: ${ c('secondary-container') };
+}
+.q-tree__node--selected .q-tree__node-header-content,
+.q-tree--dark .q-tree__node--selected .q-tree__node-header-content {
+  color: ${ c('on-secondary-container') };
+  font-weight: 500;
+}
+
+/* ---- QSplitter: outline-variant divider --------------------------------- */
+.q-splitter__separator {
+  background: ${ c('outline-variant') };
+}
+
 /* ---- QLayout header / footer -------------------------------------------- */
 .q-footer {
   background-color: ${ c('surface-container') };

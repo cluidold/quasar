@@ -1,8 +1,17 @@
 # Quasar MD3 Demo
 
-Eine leere Quasar-App (erzeugt mit `create-quasar` 5.0.40, Vite, JavaScript
-mit TypeScript für Theme-Logik und Boot-Datei,
-Sass, oxlint) mit allem aus [`../theming`](../theming/README.md) kombiniert:
+Eine Quasar-App (erzeugt mit `create-quasar` 5.0.40, Vite, Sass, oxlint;
+Theme-Logik und die Dashboard-Bausteine in TypeScript) mit allem aus
+[`../theming`](../theming/README.md) kombiniert, aufgebaut wie eine
+Verwaltungsoberfläche:
+
+- **Dashboard** mit Kennzahlen und Widgets (Ringdiagramme, Balkendiagramm,
+  Fortschritt, Ereignisliste)
+- **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
+  Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
+- **Detailseiten mit 1, 2 und 3 Spalten:** die Spalten sind genau so hoch
+  wie der sichtbare Bereich, mit Splitter verstellbar (Breite wird
+  gespeichert); jede Spalte scrollt ihren Inhalt selbst
 
 - **Material Design 3** für alle Quasar-Komponenten:
   [`quasarmdv3.css`](../theming/md3/README.md)
@@ -14,6 +23,16 @@ Sass, oxlint) mit allem aus [`../theming`](../theming/README.md) kombiniert:
   ([`schemes.css`](../theming/dist/schemes.css),
   [`theme-base.css`](../theming/dist/theme-base.css))
 - **Hell / Dunkel / System**, alles gespeichert im Browser
+
+| Dashboard, Noir Gold hell                                 | Dashboard, dunkel, Navigation ausgeklappt           |
+| --------------------------------------------------------- | --------------------------------------------------- |
+| ![Dashboard hell](screenshots/dashboard-light.png)        | ![Dashboard dunkel](screenshots/dashboard-dark.png) |
+| **1 Spalte:** Rollen                                      | **2 Spalten:** Clients                              |
+| ![1 Spalte](screenshots/layout-1-roles.png)               | ![2 Spalten](screenshots/layout-2-clients.png)      |
+| **3 Spalten:** POS-Konfiguration                          | **Navigation:** Gruppe Systemverwaltung             |
+| ![3 Spalten](screenshots/layout-3-pos-config.png)         | ![Navigation](screenshots/navigation-drawer.png)    |
+| **Material 2:** 3 Spalten                                 | **Handy**                                           |
+| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)          |
 
 | Ocean, Dunkel, Auswahlmenü                                | Forest, Hell                                           |
 | --------------------------------------------------------- | ------------------------------------------------------ |
@@ -41,19 +60,31 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 
 ## Wie das Design eingebunden ist
 
-| Datei                            | Aufgabe                                                                                                                                                                                                   |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/css/quasar.variables.scss`  | importiert die Brücke `../theming/dist/quasar.variables.scss`: Quasars Sass-Variablen werden zu CSS-Variablen                                                                                             |
-| `src/css/app.scss`               | nur App-Stile, **kein** Design-Import (das Design wird zur Laufzeit eingehängt, siehe unten)                                                                                                              |
-| `src/css/design-md3.css`         | MD3: `quasarmdv3.css` + `quasarmdv3-schemes.css`                                                                                                                                                          |
-| `src/css/design-md2.css`         | MD2: `theming/dist/schemes.css` + `theme-base.css` + `md2-compat.css`                                                                                                                                     |
-| `src/css/md2-compat.css`         | bildet die MD3-Hilfsklassen der Demo (`bg-primary-container`, `md3-tonal`, `text-title-large` …) auf MD2 ab                                                                                               |
-| `src/composables/useTheme.ts`    | Zustand für Design, Schema und Modus: hängt beide Designs als `<style data-design>` ein und schaltet per `media` um, setzt `<html data-design/data-scheme>` und `Dark.set()`, speichert in `localStorage` |
-| `src/boot/theme.ts`              | wendet die gespeicherte Auswahl vor dem ersten Rendern an                                                                                                                                                 |
-| `src/components/ThemePicker.vue` | Menü in der Toolbar: Design (Material 2 / 3), Schema mit Farbmustern, Hell / Dunkel / System                                                                                                              |
-| `src/pages/IndexPage.vue`        | Komponenten im M3-Stil: Buttons, Felder, Auswahl, Karten, Chips, Tabs, Liste, Dialog, Snackbar, Menü, Tooltip                                                                                             |
-| `src/pages/ColorsPage.vue`       | alle Farbrollen des aktiven Designs mit den aktuellen Werten und die Typografie-Rollen                                                                                                                    |
-| `quasar.config.js`               | Boot-Datei `theme`, `dark: 'auto'`, Plugins Dialog und Notify                                                                                                                                             |
+| Datei                                                                  | Aufgabe                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/css/quasar.variables.scss`                                        | importiert die Brücke `../theming/dist/quasar.variables.scss`: Quasars Sass-Variablen werden zu CSS-Variablen                                                                                             |
+| `src/css/app.scss`                                                     | nur App-Stile, **kein** Design-Import (das Design wird zur Laufzeit eingehängt, siehe unten)                                                                                                              |
+| `src/css/design-md3.css`                                               | MD3: `quasarmdv3.css` + `quasarmdv3-schemes.css`                                                                                                                                                          |
+| `src/css/design-md2.css`                                               | MD2: `theming/dist/schemes.css` + `theme-base.css` + `md2-compat.css`                                                                                                                                     |
+| `src/css/md2-compat.css`                                               | bildet die MD3-Hilfsklassen der Demo (`bg-primary-container`, `md3-tonal`, `text-title-large` …) auf MD2 ab                                                                                               |
+| `src/composables/useTheme.ts`                                          | Zustand für Design, Schema und Modus: hängt beide Designs als `<style data-design>` ein und schaltet per `media` um, setzt `<html data-design/data-scheme>` und `Dark.set()`, speichert in `localStorage` |
+| `src/boot/theme.ts`                                                    | wendet die gespeicherte Auswahl vor dem ersten Rendern an                                                                                                                                                 |
+| `src/components/ThemePicker.vue`                                       | Menü in der Toolbar: Design (Material 2 / 3), Schema mit Farbmustern, Hell / Dunkel / System                                                                                                              |
+| `src/data/navigation.ts`                                               | Menüstruktur (Einträge und Gruppen) für Rail und Drawer                                                                                                                                                   |
+| `src/data/demo.ts`                                                     | erfundene Beispieldaten (Kassen, Ereignisse, Rollen, Konfiguration)                                                                                                                                       |
+| `src/layouts/MainLayout.vue`                                           | Kopfleiste mit Seitentitel, Navigation (Rail / Drawer), Fußzeile                                                                                                                                          |
+| `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer mit Gruppen (ausgeklappt)                                                                                                                                        |
+| `src/components/FullHeightPage.vue`                                    | `q-page`, die genau den sichtbaren Bereich zwischen Kopf- und Fußzeile füllt                                                                                                                              |
+| `src/components/PaneSplitter.vue`                                      | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                    |
+| `src/components/DetailPane.vue`                                        | eine Spalte: Titel, Aktionen, Toolbar fix, Inhalt scrollt                                                                                                                                                 |
+| `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue` | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                          |
+| `src/pages/DashboardPage.vue`                                          | Dashboard                                                                                                                                                                                                 |
+| `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
+| `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
+| `src/pages/PosConfigPage.vue`                                          | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                 |
+| `src/pages/IndexPage.vue`                                              | (Design → Komponenten) Komponenten im M3-Stil: Buttons, Felder, Auswahl, Karten, Chips, Tabs, Liste, Dialog, Snackbar, Menü, Tooltip                                                                      |
+| `src/pages/ColorsPage.vue`                                             | alle Farbrollen des aktiven Designs mit den aktuellen Werten und die Typografie-Rollen                                                                                                                    |
+| `quasar.config.js`                                                     | Boot-Datei `theme`, `dark: 'auto'`, Plugins Dialog und Notify                                                                                                                                             |
 
 Beide Designs werden mit `?inline` als CSS-Text gebündelt und nach Quasars CSS
 als `<style>` eingefügt; nur das gewählte ist aktiv (`media="all"`, das andere
@@ -68,6 +99,26 @@ Die CSS-Dateien werden aus `../theming` importiert, damit die Demo immer den
 aktuellen Stand zeigt. Für eine eigenständige App kopierst du
 `quasar.variables.scss`, `quasarmdv3.css`, `quasarmdv3-schemes.css` und
 `quasarmdv3-schemes.json` nach `src/css/` und passt die Importpfade an.
+
+## Spaltenlayout in eigenen Seiten
+
+```vue
+<FullHeightPage>
+  <PaneSplitter storage-key="meine-seite" :initial="30">
+    <template #before>
+      <DetailPane title="Liste">…</DetailPane>
+    </template>
+    <template #after>
+      <DetailPane title="Details">…</DetailPane>
+    </template>
+  </PaneSplitter>
+</FullHeightPage>
+```
+
+Für 3 Spalten steckt im `#after`-Slot ein zweiter `PaneSplitter`. Eine
+Tabelle, die die ganze Spalte füllen und nur im Körper scrollen soll, bekommt
+die Klasse `sticky-header-table` und eine `body-class` am `DetailPane` mit
+`display: flex; overflow: hidden` (siehe `RolesPage.vue`).
 
 ## Eigenes Schema
 

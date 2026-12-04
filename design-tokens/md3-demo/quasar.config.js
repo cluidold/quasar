@@ -75,11 +75,11 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
-      // follow the OS until the user picks a mode (src/boot/theme.js)
+      // follow the OS until the user picks a mode (src/boot/theme.ts)
       config: { dark: 'auto' },
 
       // iconSet: 'material-icons', // Quasar icon set
-      // lang: 'en-US', // Quasar language pack
+      lang: 'de-DE', // Quasar language pack (table pagination, …)
 
       // For special cases outside of where the auto-import strategy can have an impact
       // (like functional components as one of the examples),

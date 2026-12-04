@@ -6,10 +6,10 @@ Quasar ist nach [Material Design 2](https://m2.material.io/) gestaltet. Mit
 Typografie-Skala, Elevation, State Layers und die Maße der einzelnen
 Komponenten. Light und Dark Mode sind enthalten.
 
-| Quasar (MD2) | Mit `quasarmdv3.css` (MD3) |
-| --- | --- |
+| Quasar (MD2)                        | Mit `quasarmdv3.css` (MD3)      |
+| ----------------------------------- | ------------------------------- |
 | ![Stock Light](img/stock-light.png) | ![MD3 Light](img/md3-light.png) |
-| ![Stock Dark](img/stock-dark.png) | ![MD3 Dark](img/md3-dark.png) |
+| ![Stock Dark](img/stock-dark.png)   | ![MD3 Dark](img/md3-dark.png)   |
 
 Dialog und Snackbar: [Light](img/md3-light-overlays.png), [Dark](img/md3-dark-overlays.png).
 
@@ -27,8 +27,8 @@ Sie macht Quasars Sass-Variablen zu CSS-Variablen, die `quasarmdv3.css` dann set
    ```js
    // quasar.config.js
    export default defineConfig(() => ({
-     css: [ 'quasarmdv3.css' ],             // wird nach Quasars CSS geladen
-     extras: [ 'roboto-font', 'material-icons' ],
+     css: ['quasarmdv3.css'], // wird nach Quasars CSS geladen
+     extras: ['roboto-font', 'material-icons'],
      framework: { config: { dark: 'auto' } } // optional: Dark Mode nach System
    }))
    ```
@@ -98,31 +98,33 @@ Eine fertige App mit Schema-Auswahl und Hell/Dunkel/System liegt in
 
 ## Welche Quasar-Komponente für welche M3-Komponente
 
-| M3 | Quasar |
-| --- | --- |
-| Filled Button | `<q-btn color="primary">` (Standard oder `unelevated`) |
-| Filled Tonal Button | `<q-btn class="md3-tonal">` |
-| Elevated Button | `<q-btn class="md3-elevated">` |
-| Outlined Button | `<q-btn outline color="primary">` |
-| Text Button | `<q-btn flat color="primary">` |
-| Icon Button | `<q-btn round flat icon="…">` |
-| FAB / Small FAB | `<q-btn fab color="primary-container" text-color="on-primary-container">`, `fab-mini` |
-| Segmented Button | `<q-btn-toggle outline toggle-color="secondary-container" toggle-text-color="on-secondary-container" no-caps>` |
-| Card: Elevated, Outlined, Filled | `<q-card>`, `<q-card flat bordered>`, `<q-card flat class="md3-filled">` |
-| Text Field: Filled, Outlined | `<q-input filled>`, `<q-input outlined>` (ebenso `q-select`) |
-| Switch | `<q-toggle>`, mit Icons über `checked-icon` / `unchecked-icon` |
-| Checkbox, Radio | `<q-checkbox>`, `<q-radio>` |
-| Chips: Assist, Filter, Input | `<q-chip clickable>`, `<q-chip v-model:selected>`, `<q-chip removable>` |
-| Top App Bar | `<q-toolbar>` / `<q-header>` |
-| Tabs (Primary) | `<q-tabs>` |
-| Navigation Drawer | `<q-drawer :width="360">` mit `<q-list>` / `<q-item>` |
-| Lists | `<q-list>`, `<q-item>`, `<q-item-label caption/header>` |
-| Menu | `<q-menu>`, Optionen von `q-select` |
-| Dialog | `<q-dialog>` mit `<q-card>` |
-| Snackbar | `Notify` ohne `color` |
-| Plain Tooltip | `<q-tooltip>` |
-| Badge | `<q-badge>` |
-| Progress, Slider | `<q-linear-progress>`, `<q-slider>`, `<q-range>` |
+| M3                               | Quasar                                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Filled Button                    | `<q-btn color="primary">` (Standard oder `unelevated`)                                                         |
+| Filled Tonal Button              | `<q-btn class="md3-tonal">`                                                                                    |
+| Elevated Button                  | `<q-btn class="md3-elevated">`                                                                                 |
+| Outlined Button                  | `<q-btn outline color="primary">`                                                                              |
+| Text Button                      | `<q-btn flat color="primary">`                                                                                 |
+| Icon Button                      | `<q-btn round flat icon="…">`                                                                                  |
+| FAB / Small FAB                  | `<q-btn fab color="primary-container" text-color="on-primary-container">`, `fab-mini`                          |
+| Segmented Button                 | `<q-btn-toggle outline toggle-color="secondary-container" toggle-text-color="on-secondary-container" no-caps>` |
+| Card: Elevated, Outlined, Filled | `<q-card>`, `<q-card flat bordered>`, `<q-card flat class="md3-filled">`                                       |
+| Text Field: Filled, Outlined     | `<q-input filled>`, `<q-input outlined>` (ebenso `q-select`)                                                   |
+| Switch                           | `<q-toggle>`, mit Icons über `checked-icon` / `unchecked-icon`                                                 |
+| Checkbox, Radio                  | `<q-checkbox>`, `<q-radio>`                                                                                    |
+| Chips: Assist, Filter, Input     | `<q-chip clickable>`, `<q-chip v-model:selected>`, `<q-chip removable>`                                        |
+| Top App Bar                      | `<q-toolbar>` / `<q-header>`                                                                                   |
+| Tabs (Primary)                   | `<q-tabs>`                                                                                                     |
+| Navigation Drawer                | `<q-drawer :width="360">` mit `<q-list>` / `<q-item>`                                                          |
+| Baum                             | `<q-tree>`: Auswahl als Pille in secondary-container                                                           |
+| Geteilte Bereiche                | `<q-splitter>`: Trennlinie in outline-variant                                                                  |
+| Lists                            | `<q-list>`, `<q-item>`, `<q-item-label caption/header>`                                                        |
+| Menu                             | `<q-menu>`, Optionen von `q-select`                                                                            |
+| Dialog                           | `<q-dialog>` mit `<q-card>`                                                                                    |
+| Snackbar                         | `Notify` ohne `color`                                                                                          |
+| Plain Tooltip                    | `<q-tooltip>`                                                                                                  |
+| Badge                            | `<q-badge>`                                                                                                    |
+| Progress, Slider                 | `<q-linear-progress>`, `<q-slider>`, `<q-range>`                                                               |
 
 **Alle M3-Farbrollen sind als Quasar-Farben verfügbar.** Du kannst sie überall
 dort angeben, wo Quasar `color` und `text-color` annimmt, etwa
@@ -132,43 +134,43 @@ als Klassen, z. B. `text-headline-medium` oder `text-label-large`.
 
 ### Typografie
 
-| Quasar-Klasse | M3-Rolle | Größe / Zeilenhöhe |
-| --- | --- | --- |
-| `text-h1` | display-large | 57 / 64 |
-| `text-h2` | display-medium | 45 / 52 |
-| `text-h3` | display-small | 36 / 44 |
-| `text-h4` | headline-large | 32 / 40 |
-| `text-h5` | headline-small | 24 / 32 |
-| `text-h6` | title-large | 22 / 28 |
-| `text-subtitle1` | title-medium | 16 / 24 |
-| `text-subtitle2` | title-small | 14 / 20 |
-| `text-body1` | body-large | 16 / 24 |
-| `text-body2`, Fließtext | body-medium | 14 / 20 |
-| `text-caption` | body-small | 12 / 16 |
-| `text-overline` | label-small | 11 / 16 |
+| Quasar-Klasse           | M3-Rolle       | Größe / Zeilenhöhe |
+| ----------------------- | -------------- | ------------------ |
+| `text-h1`               | display-large  | 57 / 64            |
+| `text-h2`               | display-medium | 45 / 52            |
+| `text-h3`               | display-small  | 36 / 44            |
+| `text-h4`               | headline-large | 32 / 40            |
+| `text-h5`               | headline-small | 24 / 32            |
+| `text-h6`               | title-large    | 22 / 28            |
+| `text-subtitle1`        | title-medium   | 16 / 24            |
+| `text-subtitle2`        | title-small    | 14 / 20            |
+| `text-body1`            | body-large     | 16 / 24            |
+| `text-body2`, Fließtext | body-medium    | 14 / 20            |
+| `text-caption`          | body-small     | 12 / 16            |
+| `text-overline`         | label-small    | 11 / 16            |
 
 `headline-medium` (28/36) hat kein Quasar-Gegenstück; dafür gibt es die
 Klasse `text-headline-medium`.
 
 ### Maße
 
-| Komponente | MD2 (Quasar) | MD3 |
-| --- | --- | --- |
-| Button | 36px, Ecke 3px, GROSSBUCHSTABEN, Schatten | 40px, Ecke voll rund, Normalschrift, flach |
-| Icon Button | 42px | 40px |
-| FAB | rund | Ecke 16px (Small FAB: 12px) |
-| Text Field | Ecke 4px, Rahmen ca. 1,6:1 | Ecke 4px, Rahmen in `outline` (≥ 3:1) |
-| Switch | Spur 14px, Griff 20px | Spur 52 × 32, Griff 16 / 24px |
-| Checkbox | 20px | 18px |
-| Chip | 28px, Ecke 16px | 32px, Ecke 8px |
-| Card | Ecke 4px, Schatten 2 | Ecke 12px, Elevation 1 |
-| Dialog | Ecke 4px | Ecke 28px, `surface-container-high` |
-| Menu | Ecke 4px, Weiß | Ecke 4px, `surface-container`, Einträge 48px |
-| Top App Bar | 50px, `primary` | 64px, Fläche, `title-large` |
-| Tabs | GROSSBUCHSTABEN, Indikator 2px | Normalschrift, Indikator 3px mit runden Ecken |
-| List Item | 48px | 56px, `body-large` |
-| Tooltip | grau, 10px | `inverse-surface`, 12px, Ecke 4px |
-| Snackbar | `#323232` | `inverse-surface`, Aktion in `inverse-primary` |
+| Komponente  | MD2 (Quasar)                              | MD3                                            |
+| ----------- | ----------------------------------------- | ---------------------------------------------- |
+| Button      | 36px, Ecke 3px, GROSSBUCHSTABEN, Schatten | 40px, Ecke voll rund, Normalschrift, flach     |
+| Icon Button | 42px                                      | 40px                                           |
+| FAB         | rund                                      | Ecke 16px (Small FAB: 12px)                    |
+| Text Field  | Ecke 4px, Rahmen ca. 1,6:1                | Ecke 4px, Rahmen in `outline` (≥ 3:1)          |
+| Switch      | Spur 14px, Griff 20px                     | Spur 52 × 32, Griff 16 / 24px                  |
+| Checkbox    | 20px                                      | 18px                                           |
+| Chip        | 28px, Ecke 16px                           | 32px, Ecke 8px                                 |
+| Card        | Ecke 4px, Schatten 2                      | Ecke 12px, Elevation 1                         |
+| Dialog      | Ecke 4px                                  | Ecke 28px, `surface-container-high`            |
+| Menu        | Ecke 4px, Weiß                            | Ecke 4px, `surface-container`, Einträge 48px   |
+| Top App Bar | 50px, `primary`                           | 64px, Fläche, `title-large`                    |
+| Tabs        | GROSSBUCHSTABEN, Indikator 2px            | Normalschrift, Indikator 3px mit runden Ecken  |
+| List Item   | 48px                                      | 56px, `body-large`                             |
+| Tooltip     | grau, 10px                                | `inverse-surface`, 12px, Ecke 4px              |
+| Snackbar    | `#323232`                                 | `inverse-surface`, Aktion in `inverse-primary` |
 
 ## Grenzen
 
@@ -180,6 +182,7 @@ Klasse `text-headline-medium`.
   - Badge in `error`: `color="negative"`
 
   Für dauerhafte Standardwerte eignen sich eigene Wrapper-Komponenten.
+
 - **Komponenten mit `dark`-Prop auf einer hellen Seite** verwenden weiterhin
   `--q-dark`, das auf die Fläche des M3-Dark-Schemas gesetzt ist. Alles andere
   folgt dem Modus der Seite (`body--dark`).
@@ -191,6 +194,7 @@ Klasse `text-headline-medium`.
 
   Umgesetzt ist der stabile M3-Stand: Slider mit 4px-Spur und runden Griffen,
   wie Quasar sie schon hat.
+
 - **Dense-Varianten** (`dense`) gibt es in M3 nicht. Sie bleiben kompakter,
   übernehmen aber Farben und Formen.
 - **Ripple:** Quasar zeigt den Ripple weiterhin als Kreis. Die Deckkraft ist an

@@ -95,3 +95,32 @@
   color: var(--q-primary) !important;
   background: color-mix(in srgb, var(--q-primary) 12%, transparent) !important;
 }
+
+/* type roles used by the dashboard and the detail pages */
+.text-display-small {
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+  font-weight: 400;
+}
+.text-title-small {
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  font-weight: 500;
+  letter-spacing: 0.00714em;
+}
+.text-body-large {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.text-label-medium {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.03125em;
+}
+
+/* QTree: Quasar greys out the selected node; show it in the brand color */
+.q-tree__node--selected .q-tree__node-header-content {
+  color: var(--q-primary);
+  font-weight: 500;
+}
