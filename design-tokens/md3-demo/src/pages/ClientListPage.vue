@@ -13,6 +13,8 @@
           clearable
           placeholder="Suche"
           class="client-list__search"
+          :hint="tooShort ? minCharsHint : undefined"
+          hide-bottom-space
         >
           <template #append><q-icon name="search" /></template>
         </q-input>
@@ -37,7 +39,8 @@
         v-model:pagination="pagination"
         :rows="rows"
         :columns="columns"
-        :filter="search ?? ''"
+        :filter="query"
+        :filter-method="filterRows"
         row-key="id"
         flat
         class="client-list__table sticky-header-table"
@@ -80,15 +83,27 @@ import type { QTableColumn } from 'quasar'
 
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
+import {
+  matchClient,
+  useClientSearch,
+  useSearchSettings
+} from '@/composables/useSearchSettings'
 import { CLIENT_STATUS, clients } from '@/data/demo'
 import type { Client, ClientStatus } from '@/data/demo'
 
 const router = useRouter()
 
-const search = ref<string | null>('')
+const { input: search, query, tooShort } = useClientSearch()
+const { settings: searchSettings } = useSearchSettings()
+const minCharsHint = computed(
+  () => `Mindestens ${searchSettings.minChars} Zeichen`
+)
+// search as set up in Einstellungen → Suche
+const filterRows = (list: readonly Client[], q: string) =>
+  list.filter(c => matchClient(c, q))
 const status = ref<'all' | ClientStatus>('all')
 // unsorted by default, so the list order matches prev / next in the detail page
-const pagination = ref({ rowsPerPage: 25, page: 1 })
+const pagination = ref({ rowsPerPage: searchSettings.rowsPerPage, page: 1 })
 
 const statusOptions = [
   { value: 'all', label: 'Alle' },

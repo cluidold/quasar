@@ -13,8 +13,16 @@ Verwaltungsoberfläche:
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück
-- **Einstellungen:** `dense` pro Komponentengruppe oder für alle („Alle
-  kompakt“) als Standard der App, mit Live-Vorschau
+- **Einstellungen** in drei Tabs (der Tab steht in der URL,
+  `/einstellungen/allgemein|suche|darstellung`), jeweils mit Live-Vorschau:
+  - **Allgemein:** Sprache (schaltet Quasars Sprachpaket um: Tabellen,
+    Datumsauswahl, Dialoge) und Startseite beim Öffnen der App
+  - **Suche:** Suchmodus (enthält / beginnt mit / genau), Groß-/Klein-
+    schreibung, Akzente ignorieren, Mindestzeichen, durchsuchte Felder,
+    Verzögerung, Einträge pro Seite – gilt für die Kassenliste und den
+    Kassen-Monitor
+  - **Darstellung:** Skalierung, Schriftgröße und `dense` pro
+    Komponentengruppe oder für alle („Alle kompakt“)
 - **Benutzermenü:** klappt am Avatar aus, mit Name und Rolle, Profil,
   Einstellungen und Logout
 - **Skalierung:** Seitenskalierung per Slider (80–150 %, ganze Oberfläche)
@@ -49,7 +57,9 @@ Verwaltungsoberfläche:
 | ![Kassenliste](screenshots/master-list.png)               | ![Detail Allgemein](screenshots/master-detail-general.png) |
 | **Detail:** History                                       |                                                            |
 | ![Detail History](screenshots/master-detail-history.png)  |                                                            |
-| **Einstellungen:** Standard                               | **Einstellungen:** Alle kompakt                            |
+| **Einstellungen:** Allgemein (English, Startseite Rollen) | **Einstellungen:** Suche                                   |
+| ![Allgemein](screenshots/settings-general.png)            | ![Suche](screenshots/settings-search.png)                  |
+| **Einstellungen:** Darstellung                            | **Darstellung:** Alle kompakt                              |
 | ![Einstellungen](screenshots/settings-default.png)        | ![Alle kompakt](screenshots/settings-dense-all.png)        |
 | **Alle kompakt:** Rollen                                  | **Skalierung:** 125 %, Schrift groß                        |
 | ![Rollen kompakt](screenshots/dense-roles.png)            | ![Skalierung 125 %](screenshots/settings-scale.png)        |
@@ -107,6 +117,9 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                              |
 | `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout                                                                                                                            |
 | `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                             |
+| `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                        |
+| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
+| `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
 | `src/pages/PosConfigPage.vue`                                          | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                 |

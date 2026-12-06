@@ -163,6 +163,7 @@ import { computed, ref } from 'vue'
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
+import { matchClient, useClientSearch } from '@/composables/useSearchSettings'
 import { CLIENT_STATUS, clients, events } from '@/data/demo'
 import type { ClientStatus } from '@/data/demo'
 
@@ -203,20 +204,19 @@ const HARDWARE: {
   { label: 'Waage', model: 'Bizerba', icon: 'scale', status: 'online' }
 ]
 
-const search = ref<string | null>('')
+const { input: search, query } = useClientSearch()
 const tab = ref('overview')
 const selectedId = ref(clients[0]?.id ?? '')
 
 const filtered = computed(() => {
-  const q = (search.value ?? '').trim().toLowerCase()
   const statuses = new Set(
     STATUS_FILTERS.filter(f => f.selected.value).map(f => f.value)
   )
   return clients.filter(
     c =>
       statuses.has(c.status) &&
-      (q === '' ||
-        [c.name, c.store, c.id, c.ip].some(v => v.toLowerCase().includes(q)))
+      // search as set up in Einstellungen → Suche
+      matchClient(c, query.value)
   )
 })
 

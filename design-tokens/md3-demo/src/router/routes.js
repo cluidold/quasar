@@ -33,8 +33,10 @@ const routes = [
         meta: { title: 'Rollen' },
         component: () => import('@/pages/RolesPage.vue')
       },
+      { path: 'einstellungen', redirect: '/einstellungen/allgemein' },
       {
-        path: 'einstellungen',
+        // one tab per topic, the tab is part of the URL
+        path: 'einstellungen/:tab(allgemein|suche|darstellung)',
         meta: { title: 'Einstellungen' },
         component: () => import('@/pages/SettingsPage.vue')
       },
