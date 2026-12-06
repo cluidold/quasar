@@ -27,7 +27,8 @@ Verwaltungsoberfläche:
 - **Material Design 3** für alle Quasar-Komponenten:
   [`quasarmdv3.css`](../theming/md3/README.md)
 - **Farbschema-Auswahl:** M3-Baseline plus die 6 Theming-Schemata (Classic,
-  Ocean, Forest, Berry, Graphite, Noir Gold) als M3-Farbschemata
+  Ocean, Forest, Berry, Graphite, Noir Gold) als M3-Farbschemata;
+  Standard ist Noir Gold
   ([`quasarmdv3-schemes.css`](../theming/md3/quasarmdv3-schemes.css))
 - **Design-Umschalter Material 2 / Material 3** im Theme-Menü: MD2 ist
   Quasars eigenes Design mit dem Custom-Theming
@@ -117,6 +118,12 @@ Beide Designs werden mit `?inline` als CSS-Text gebündelt und nach Quasars CSS
 als `<style>` eingefügt; nur das gewählte ist aktiv (`media="all"`, das andere
 `media="not all"`). Das Umschalten wirkt sofort, die Selektoren behalten ihre
 Spezifität. Die M3-Baseline gibt es nur in MD3; in MD2 gilt dann Quasar Classic.
+
+**Standard-Farbschema:** `DEFAULT_SCHEME` in `useTheme.ts` (Demo: `'gold'`)
+gilt beim ersten Besuch; ein vom Benutzer gewähltes Schema wird gespeichert
+und hat danach Vorrang. Nicht verwechseln mit `BASE_SCHEME`: das sind die
+Farben, die in der CSS-Datei selbst stehen (MD3 Baseline, MD2 Classic) und
+ohne `data-scheme`-Attribut gelten.
 
 **Nur ein festes Design** statt Umschalter: in `app.scss`
 `@import './design-md3.css';` (oder `design-md2.css`) eintragen und in

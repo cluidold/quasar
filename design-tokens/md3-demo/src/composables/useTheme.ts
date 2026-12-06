@@ -9,7 +9,8 @@
 //   Quasar's CSS; only the selected one is enabled, so switching is instant
 //   and every selector keeps its original specificity.
 // scheme: applied as <html data-scheme="…">, which both designs read.
-//   'baseline' (M3's default) exists in MD3 only; MD2 shows Quasar Classic.
+//   Starts with DEFAULT_SCHEME until the user picks one. 'baseline' (M3's
+//   default) exists in MD3 only; MD2 shows Quasar Classic instead.
 // darkMode: 'auto' (follow the OS), 'light' or 'dark' – Quasar's Dark plugin.
 
 import { computed, ref } from 'vue'
@@ -61,10 +62,16 @@ const SCHEMES: Record<Design, SchemeOption[]> = {
     swatches: [light.primary, light.secondary, light.accent, light.bg]
   }))
 }
-const DEFAULT_SCHEME: Record<Design, string> = {
+// the colors built into each design's CSS: shown WITHOUT <html data-scheme>.
+// Not the start scheme — that is DEFAULT_SCHEME.
+const BASE_SCHEME: Record<Design, string> = {
   md3: 'baseline',
   md2: 'classic'
 }
+// scheme on first visit (nothing stored yet); must exist in both designs
+// or it falls back to BASE_SCHEME there. A scheme the user picked is
+// stored and wins over this.
+export const DEFAULT_SCHEME = 'gold'
 
 const KEYS = {
   design: 'md3-demo:design',
@@ -101,7 +108,7 @@ const storedScheme = read(KEYS.scheme)
 const scheme = ref(
   storedScheme !== null && knownSchemes.has(storedScheme)
     ? storedScheme
-    : 'baseline'
+    : DEFAULT_SCHEME
 )
 
 const storedDark = read(KEYS.dark)
@@ -109,11 +116,11 @@ const darkMode = ref<DarkMode>(isDarkMode(storedDark) ? storedDark : 'auto')
 
 const schemes = computed(() => SCHEMES[design.value])
 // the scheme actually shown: one the current design does not have falls
-// back to that design's default (baseline → Quasar Classic in MD2)
+// back to that design's base colors (baseline → Quasar Classic in MD2)
 const activeScheme = computed(() =>
   schemes.value.some(s => s.id === scheme.value)
     ? scheme.value
-    : DEFAULT_SCHEME[design.value]
+    : BASE_SCHEME[design.value]
 )
 
 const DESIGN_CSS: Record<Design, string> = { md3: md3Css, md2: md2Css }
@@ -136,7 +143,7 @@ function applyDesign(value: Design): void {
 }
 function applyScheme(): void {
   const id = activeScheme.value
-  if (id === DEFAULT_SCHEME[design.value]) {
+  if (id === BASE_SCHEME[design.value]) {
     delete document.documentElement.dataset.scheme
   } else {
     document.documentElement.dataset.scheme = id
