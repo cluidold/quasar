@@ -36,7 +36,14 @@
           @click="setDarkMode($q.dark.isActive ? 'light' : 'dark')"
         />
         <ThemePicker />
-        <q-btn flat round aria-label="Konto">
+        <q-btn
+          flat
+          round
+          aria-label="Konto"
+          :aria-expanded="account"
+          data-account-button
+          @click="account = !account"
+        >
           <q-avatar
             size="32px"
             color="primary-container"
@@ -62,6 +69,18 @@
       />
     </q-drawer>
 
+    <!-- account: always an overlay (modal drawer) -->
+    <q-drawer
+      v-model="account"
+      side="right"
+      overlay
+      behavior="mobile"
+      :width="300"
+      class="account-drawer-panel"
+    >
+      <AccountDrawer :user="user" @close="account = false" />
+    </q-drawer>
+
     <q-page-container>
       <router-view />
     </q-page-container>
@@ -81,6 +100,7 @@ import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { useRoute } from 'vue-router'
 
+import AccountDrawer from '@/components/AccountDrawer.vue'
 import AppNavigation from '@/components/AppNavigation.vue'
 import ThemePicker from '@/components/ThemePicker.vue'
 import { useTheme } from '@/composables/useTheme'
@@ -102,6 +122,10 @@ const railStored = useStoredNumber('rail', 1)
 const rail = computed(() => railStored.value === 1)
 const isRail = computed(() => rail.value && !$q.screen.lt.md)
 const openGroup = ref<string | null>(null)
+
+// account drawer (right), opened by the avatar
+const account = ref(false)
+const user = { name: 'Sysadmin', role: 'Administrator · alle Filialen' }
 
 function toggleNavigation() {
   if ($q.screen.lt.md) {
