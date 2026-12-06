@@ -15,8 +15,7 @@ Verwaltungsoberfläche:
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück
 - **Einstellungen:** `dense` pro Komponentengruppe oder für alle („Alle
   kompakt“) als Standard der App, mit Live-Vorschau
-- **Konto-Drawer rechts:** öffnet über den Avatar, oben Hintergrundbild
-  (SVG in den Farben des Schemas), Avatar und Benutzername, darunter Profil,
+- **Benutzermenü:** klappt am Avatar aus, mit Name und Rolle, Profil,
   Einstellungen und Logout
 - **Skalierung:** Seitenskalierung per Slider (80–150 %, ganze Oberfläche)
   und Schriftgröße Klein / Mittel / Groß wie unter Android (nur Text),
@@ -53,10 +52,8 @@ Verwaltungsoberfläche:
 | ![Einstellungen](screenshots/settings-default.png)        | ![Alle kompakt](screenshots/settings-dense-all.png)        |
 | **Alle kompakt:** Rollen                                  | **Skalierung:** 125 %, Schrift groß                        |
 | ![Rollen kompakt](screenshots/dense-roles.png)            | ![Skalierung 125 %](screenshots/settings-scale.png)        |
-| **Skalierung:** 80 %, Schrift klein                       | **Konto-Drawer** (dunkel)                                  |
-| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)    | ![Konto-Drawer](screenshots/account-drawer.png)            |
-| **Konto-Drawer:** Material 2                              |                                                            |
-| ![Konto-Drawer MD2](screenshots/md2-account-drawer.png)   |                                                            |
+| **Skalierung:** 80 %, Schrift klein                       | **Benutzermenü** (dunkel)                                  |
+| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)    | ![Benutzermenü](screenshots/account-menu.png)              |
 | **Material 2:** 3 Spalten                                 | **Handy**                                                  |
 | ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)                 |
 
@@ -100,7 +97,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/data/demo.ts`                                                     | erfundene Beispieldaten (Kassen, Ereignisse, Rollen, Konfiguration)                                                                                                                                       |
 | `src/layouts/MainLayout.vue`                                           | Kopfleiste mit Seitentitel, Navigation (Rail / Drawer), Fußzeile                                                                                                                                          |
 | `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer mit Gruppen (ausgeklappt)                                                                                                                                        |
-| `src/components/AccountDrawer.vue`                                     | Konto-Drawer rechts: Kopf mit Hintergrundbild (SVG, Farben aus dem Schema), Avatar und Name, darunter das Menü                                                                                            |
+| `src/components/AccountMenu.vue`                                       | Avatar in der Kopfleiste mit ausklappendem Benutzermenü (Name, Rolle, Profil, Einstellungen, Logout)                                                                                                      |
 | `src/components/FullHeightPage.vue`                                    | `q-page`, die genau den sichtbaren Bereich zwischen Kopf- und Fußzeile füllt                                                                                                                              |
 | `src/components/PaneSplitter.vue`                                      | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                    |
 | `src/components/DetailPane.vue`                                        | eine Spalte: Titel, Aktionen, Toolbar fix, Inhalt scrollt                                                                                                                                                 |
