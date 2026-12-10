@@ -241,7 +241,7 @@ Im Template mit eigenem Inhalt (Slot) und `v-model`:
 | `icon`       | M3-Icon über dem Titel, Titel dann zentriert                                                                               |
 | `actions`    | Buttons: `label`, `value` (ohne = Abbrechen), `variant` `filled`/`outline`/`text`, `color`, `icon`, `autofocus`, `disable` |
 | `persistent` | kein Schließen mit Esc oder Klick daneben                                                                                  |
-| `width`      | maximale Breite (Standard 560px)                                                                                           |
+| `width`      | Breite als CSS-Wert, z. B. `'90vw'` oder `'800px'`, nie breiter als das Fenster (Standard 560px)                           |
 
 Slot `actions` ersetzt die Buttons ganz und bekommt `{ ok, cancel }`.
 
