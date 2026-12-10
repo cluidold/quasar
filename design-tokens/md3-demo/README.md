@@ -12,7 +12,9 @@ Verwaltungsoberfläche:
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
-  Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück
+  Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück;
+  bei ungespeicherten Änderungen fragt ein Dialog vor dem Verlassen
+  („Möchten Sie die ungespeicherten Änderungen wirklich verwerfen?“)
 - **Einstellungen** in drei Tabs (der Tab steht in der URL,
   `/einstellungen/allgemein|suche|darstellung`), jeweils mit Live-Vorschau:
   - **Allgemein:** Sprache (schaltet Quasars Sprachpaket um: Tabellen,
@@ -55,8 +57,8 @@ Verwaltungsoberfläche:
 | ![3 Spalten](screenshots/layout-3-pos-config.png)         | ![Navigation](screenshots/navigation-drawer.png)           |
 | **Master-Detail:** Kassenliste                            | **Detail:** Allgemein                                      |
 | ![Kassenliste](screenshots/master-list.png)               | ![Detail Allgemein](screenshots/master-detail-general.png) |
-| **Detail:** History                                       |                                                            |
-| ![Detail History](screenshots/master-detail-history.png)  |                                                            |
+| **Detail:** History                                       | **Detail:** ungespeicherte Änderungen                      |
+| ![Detail History](screenshots/master-detail-history.png)  | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)      |
 | **Einstellungen:** Allgemein (English, Startseite Rollen) | **Einstellungen:** Suche                                   |
 | ![Allgemein](screenshots/settings-general.png)            | ![Suche](screenshots/settings-search.png)                  |
 | **Einstellungen:** Darstellung                            | **Darstellung:** Alle kompakt                              |
@@ -120,6 +122,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                        |
 | `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
 | `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
+| `src/composables/useUnsavedChanges.ts`                                 | fragt vor dem Verwerfen ungespeicherter Änderungen: Dialog beim Verlassen der Seite und beim Wechsel des Datensatzes, Browser-Warnung beim Schließen des Tabs                                             |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
 | `src/pages/PosConfigPage.vue`                                          | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                 |
@@ -175,6 +178,22 @@ die Klasse `sticky-header-table` und eine `body-class` am `DetailPane` mit
 ohne eigenes `dense` der Einstellung; `dense` bzw. `:dense="false"` im
 Template hat weiterhin Vorrang. Betroffen sind auch Quasar-interne
 Bausteine ohne festes `dense`, z. B. die Blätter-Buttons der Tabelle.
+
+## Ungespeicherte Änderungen in einer eigenen App
+
+`useUnsavedChanges.ts` übernehmen und in der Seite mit dem Formular
+aufrufen:
+
+```ts
+const dirty = computed(() => /* Formular geändert? */)
+useUnsavedChanges(dirty)
+```
+
+Das Composable meldet sich mit `onBeforeRouteLeave` (Seite verlassen) und
+`onBeforeRouteUpdate` (anderer Datensatz auf derselben Seite, z. B. vor/zurück)
+beim Router an. Es muss deshalb in der Seitenkomponente der Route aufgerufen
+werden, nicht in einer Unterkomponente. Beim Schließen oder Neuladen des Tabs
+zeigt der Browser seine eigene Warnung; deren Text lässt sich nicht ändern.
 
 ## Skalierung in einer eigenen App
 

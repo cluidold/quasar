@@ -293,6 +293,7 @@ import { useRoute } from 'vue-router'
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import { CLIENT_STATUS, clientHistory, clients, configFiles } from '@/data/demo'
 import type { HistoryEntry } from '@/data/demo'
 
@@ -327,6 +328,8 @@ watch(
 )
 
 const dirty = computed(() => tags.value.join() !== savedTags.value.join())
+// leaving the page or switching the client asks before discarding
+useUnsavedChanges(dirty)
 function save() {
   savedTags.value = [...tags.value]
   $q.notify({ message: 'Änderungen gespeichert', icon: 'check' })
