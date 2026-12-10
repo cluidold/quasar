@@ -1221,6 +1221,21 @@ body.body--dark {
   color: var(--md-sys-color-on-secondary-container);
 }
 
+/* ---- selected table row: secondary container ---------------------------
+   Quasar paints the selection on td::after, an absolute overlay ABOVE the
+   cell content; an opaque container color there hides the whole row. Paint
+   it as the cell background instead (the 8 % hover overlay stays on top). */
+.q-table tbody tr.selected > td {
+  background: var(--q-table-selected-background);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.q-table--dark tbody tr.selected > td {
+  background: var(--q-table-dark-selected-background);
+}
+.q-table tbody tr.selected > td::after {
+  content: none;
+}
+
 /* ---- QTree: on-surface labels, outline-variant guides, pill selection --- */
 .q-tree {
   color: var(--md-sys-color-outline-variant);
