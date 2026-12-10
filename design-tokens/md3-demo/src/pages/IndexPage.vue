@@ -70,6 +70,13 @@
             data-demo-dialog-form
             @click="renameOpen = true"
           />
+          <q-btn
+            outline
+            color="primary"
+            label="Breiter Dialog (90vw)"
+            data-demo-dialog-wide
+            @click="openWide"
+          />
           <q-btn outline color="primary" label="Snackbar" @click="notify" />
           <q-btn
             outline
@@ -246,7 +253,7 @@ import { useAppDialog } from '@/composables/useAppDialog'
 import { minHeightPage } from '@/composables/useScale'
 
 const $q = useQuasar()
-const { confirm } = useAppDialog()
+const { alert, confirm } = useAppDialog()
 
 const view = ref('week')
 const name = ref('Quasar')
@@ -276,6 +283,16 @@ async function openDialog() {
     destructive: true
   })
   if (discard) $q.notify({ message: 'Änderungen verworfen' })
+}
+
+// any CSS width; Quasar's 560px limit does not apply
+function openWide() {
+  alert({
+    title: 'Breiter Dialog',
+    message:
+      "Dieser Dialog ist 90 % der Fensterbreite breit: width: '90vw'.\nZ. B. für Tabellen oder Vorschauen.",
+    width: '90vw'
+  })
 }
 
 const renameOpen = ref(false)

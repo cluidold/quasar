@@ -17,10 +17,12 @@
     :persistent="persistent"
     @hide="onDialogHide"
   >
+    <!-- maxWidth: Quasar caps dialogs at 560px from 600px window width;
+         the `width` prop decides instead -->
     <q-card
       class="app-dialog"
       :class="{ 'app-dialog--hero': icon }"
-      :style="{ width: `min(100%, ${width})` }"
+      :style="{ width: `min(100%, ${width})`, maxWidth: 'none' }"
       :aria-labelledby="title ? titleId : undefined"
     >
       <div v-if="icon || title" class="app-dialog__header">

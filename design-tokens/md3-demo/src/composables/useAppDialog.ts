@@ -44,7 +44,8 @@ export interface AppDialogOptions {
   actions?: DialogAction[]
   // no closing by Esc or click outside
   persistent?: boolean
-  // max. width of the dialog, M3: 280–560px
+  // width of the dialog as CSS length, e.g. '90vw' or '800px'; never wider
+  // than the window. Default 560px (M3 basic dialog: 280–560px)
   width?: string
 }
 
