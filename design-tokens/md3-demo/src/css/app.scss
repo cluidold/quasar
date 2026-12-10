@@ -22,12 +22,19 @@ body {
 }
 
 // ---- detail pages ---------------------------------------------------------
-// background of a pane (outlined card): M3 surface, else Quasar's card color
-.detail-pane {
+// background of a pane (outlined card): M3 surface, else Quasar's card color.
+// Set on body so every sticky header / table footer finds it, not only the
+// ones inside a DetailPane.
+body {
   --pane-bg: var(--md-sys-color-surface, #fff);
 }
-.body--dark .detail-pane {
+body.body--dark {
   --pane-bg: var(--md-sys-color-surface, var(--q-dark));
+}
+// a flat table inside a card is part of that card, not a card of its own
+// (Quasar gives it the --q-dark background in dark mode)
+.q-card .q-table__card.q-table--flat {
+  background: transparent;
 }
 .detail-pane .q-table__card {
   background: transparent;
