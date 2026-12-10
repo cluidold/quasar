@@ -1,7 +1,7 @@
 // Asks before unsaved changes are lost:
 // - leaving the page in the app (links, back button, menu) and switching to
 //   another record on the same page (route params, e.g. prev / next):
-//   Quasar dialog "Möchten Sie die ungespeicherten Änderungen wirklich
+//   app dialog (AppDialog) "Möchten Sie die ungespeicherten Änderungen wirklich
 //   verwerfen?"
 // - closing or reloading the browser tab: the browser's own prompt (its
 //   text cannot be changed).
@@ -11,29 +11,23 @@
 
 import { onBeforeUnmount, watch } from 'vue'
 import type { Ref } from 'vue'
-import { useQuasar } from 'quasar'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 
+import { useAppDialog } from '@/composables/useAppDialog'
+
 export function useUnsavedChanges(dirty: Readonly<Ref<boolean>>) {
-  const $q = useQuasar()
+  const { confirm } = useAppDialog()
 
   // resolves true when the user discards the changes
-  function confirmDiscard(): Promise<boolean> {
-    return new Promise(resolve => {
-      $q.dialog({
-        title: 'Ungespeicherte Änderungen',
-        message:
-          'Möchten Sie die ungespeicherten Änderungen wirklich verwerfen?',
-        class: 'unsaved-changes-dialog',
-        // safe choice first and focused; Esc / click outside = keep editing
-        cancel: { label: 'Weiter bearbeiten', flat: true, color: 'primary' },
-        ok: { label: 'Verwerfen', flat: true, color: 'negative' },
-        focus: 'cancel'
-      })
-        .onOk(() => resolve(true))
-        .onCancel(() => resolve(false))
+  const confirmDiscard = () =>
+    confirm({
+      title: 'Ungespeicherte Änderungen',
+      message: 'Möchten Sie die ungespeicherten Änderungen wirklich verwerfen?',
+      // the safe choice is focused; Esc / click outside = keep editing
+      cancelLabel: 'Weiter bearbeiten',
+      confirmLabel: 'Verwerfen',
+      destructive: true
     })
-  }
 
   const guard = () => (dirty.value ? confirmDiscard() : true)
   onBeforeRouteLeave(guard)

@@ -56,7 +56,20 @@
 
         <div class="text-title-large demo-section-title">Overlays</div>
         <div class="row q-gutter-sm items-center">
-          <q-btn outline color="primary" label="Dialog" @click="openDialog" />
+          <q-btn
+            outline
+            color="primary"
+            label="Dialog"
+            data-demo-dialog
+            @click="openDialog"
+          />
+          <q-btn
+            outline
+            color="primary"
+            label="Dialog mit Inhalt"
+            data-demo-dialog-form
+            @click="renameOpen = true"
+          />
           <q-btn outline color="primary" label="Snackbar" @click="notify" />
           <q-btn
             outline
@@ -202,6 +215,25 @@
         </q-list>
       </div>
     </div>
+
+    <!-- AppDialog in the template: own content in the default slot -->
+    <AppDialog
+      v-model="renameOpen"
+      title="Kasse umbenennen"
+      :actions="[
+        { label: 'Abbrechen', variant: 'outline' },
+        {
+          label: 'Speichern',
+          value: 'save',
+          variant: 'filled',
+          disable: newName.trim() === ''
+        }
+      ]"
+      @ok="renamed"
+    >
+      <p class="q-mt-none">Der Name erscheint in Listen und auf dem Bon.</p>
+      <q-input v-model="newName" outlined label="Name der Kasse" autofocus />
+    </AppDialog>
   </q-page>
 </template>
 
@@ -209,9 +241,12 @@
 import { ref } from 'vue'
 import { useQuasar } from 'quasar'
 
+import AppDialog from '@/components/AppDialog.vue'
+import { useAppDialog } from '@/composables/useAppDialog'
 import { minHeightPage } from '@/composables/useScale'
 
 const $q = useQuasar()
+const { confirm } = useAppDialog()
 
 const view = ref('week')
 const name = ref('Quasar')
@@ -232,13 +267,21 @@ const list = [
   { title: 'Lena Maier', caption: 'Design-Review', time: 'Mo' }
 ]
 
-function openDialog() {
-  $q.dialog({
+// AppDialog from code: resolves true / false
+async function openDialog() {
+  const discard = await confirm({
     title: 'Änderungen verwerfen?',
     message: 'Nicht gespeicherte Änderungen gehen verloren.',
-    cancel: { flat: true, color: 'primary', label: 'Abbrechen' },
-    ok: { flat: true, color: 'primary', label: 'Verwerfen' }
+    confirmLabel: 'Verwerfen',
+    destructive: true
   })
+  if (discard) $q.notify({ message: 'Änderungen verworfen' })
+}
+
+const renameOpen = ref(false)
+const newName = ref('Kasse 1')
+function renamed() {
+  $q.notify({ message: `Umbenannt in „${newName.value.trim()}“` })
 }
 
 function notify() {

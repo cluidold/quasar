@@ -59,6 +59,8 @@ Verwaltungsoberfläche:
 | ![Kassenliste](screenshots/master-list.png)               | ![Detail Allgemein](screenshots/master-detail-general.png) |
 | **Detail:** History                                       | **Detail:** ungespeicherte Änderungen                      |
 | ![Detail History](screenshots/master-detail-history.png)  | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)      |
+| **AppDialog:** Bestätigung                                | **AppDialog:** eigener Inhalt                              |
+| ![Bestätigung](screenshots/app-dialog-confirm.png)        | ![Eigener Inhalt](screenshots/app-dialog-content.png)      |
 | **Einstellungen:** Allgemein (English, Startseite Rollen) | **Einstellungen:** Suche                                   |
 | ![Allgemein](screenshots/settings-general.png)            | ![Suche](screenshots/settings-search.png)                  |
 | **Einstellungen:** Darstellung                            | **Darstellung:** Alle kompakt                              |
@@ -122,6 +124,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                        |
 | `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
 | `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
+| `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`      | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                               |
 | `src/composables/useUnsavedChanges.ts`                                 | fragt vor dem Verwerfen ungespeicherter Änderungen: Dialog beim Verlassen der Seite und beim Wechsel des Datensatzes, Browser-Warnung beim Schließen des Tabs                                             |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
@@ -178,6 +181,73 @@ die Klasse `sticky-header-table` und eine `body-class` am `DetailPane` mit
 ohne eigenes `dense` der Einstellung; `dense` bzw. `:dense="false"` im
 Template hat weiterhin Vorrang. Betroffen sind auch Quasar-interne
 Bausteine ohne festes `dense`, z. B. die Blätter-Buttons der Tabelle.
+
+## Dialoge (AppDialog)
+
+Alle Dialoge der Demo nutzen `src/components/AppDialog.vue`: Titel, Inhalt
+und Aktionen im M3-Stil (28px-Ecken, Titel _headline-small_). Die sichere
+Wahl ist ein Outline-Button, die Hauptaktion ein gefüllter Button,
+destruktive Aktionen in der Fehlerfarbe.
+
+Aus dem Code mit `useAppDialog()` (Promise statt Callbacks):
+
+```ts
+const { confirm, alert, open } = useAppDialog()
+
+if (
+  await confirm({
+    title: 'Kasse löschen?',
+    message: 'Das kann nicht rückgängig gemacht werden.',
+    confirmLabel: 'Löschen',
+    destructive: true
+  })
+) {
+  /* löschen */
+}
+
+await alert({ title: 'Export fertig', message: '36 Kassen exportiert.' })
+
+const format = await open<'csv' | 'pdf'>({
+  title: 'Export',
+  message: 'In welchem Format?',
+  actions: [
+    { label: 'Abbrechen', variant: 'outline' }, // ohne value = abbrechen → undefined
+    { label: 'CSV', value: 'csv', variant: 'outline' },
+    { label: 'PDF', value: 'pdf', variant: 'filled', autofocus: true }
+  ]
+})
+```
+
+Im Template mit eigenem Inhalt (Slot) und `v-model`:
+
+```vue
+<AppDialog
+  v-model="show"
+  title="Kasse umbenennen"
+  :actions="[
+    { label: 'Abbrechen', variant: 'outline' },
+    { label: 'Speichern', value: 'save', variant: 'filled', disable: !name }
+  ]"
+  @ok="save"
+>
+  <q-input v-model="name" outlined label="Name der Kasse" autofocus />
+</AppDialog>
+```
+
+| Prop         | Bedeutung                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `title`      | Überschrift                                                                                                                |
+| `message`    | Text (Zeilenumbrüche bleiben); eigenes Markup über den Standard-Slot                                                       |
+| `icon`       | M3-Icon über dem Titel, Titel dann zentriert                                                                               |
+| `actions`    | Buttons: `label`, `value` (ohne = Abbrechen), `variant` `filled`/`outline`/`text`, `color`, `icon`, `autofocus`, `disable` |
+| `persistent` | kein Schließen mit Esc oder Klick daneben                                                                                  |
+| `width`      | maximale Breite (Standard 560px)                                                                                           |
+
+Slot `actions` ersetzt die Buttons ganz und bekommt `{ ok, cancel }`.
+
+**Hinweis zu `$q.dialog({ ok: { … }, cancel: { … } })`:** bei QBtn gewinnt
+`flat` immer vor `outline` (`flat` wird zuerst geprüft); für einen
+Outline-Button also nur `outline: true` setzen, ohne `flat`.
 
 ## Ungespeicherte Änderungen in einer eigenen App
 
