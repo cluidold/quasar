@@ -46,31 +46,33 @@ Verwaltungsoberfläche:
   [`theme-base.css`](../theming/dist/theme-base.css))
 - **Hell / Dunkel / System**, alles gespeichert im Browser
 
-| Dashboard, Noir Gold hell                                 | Dashboard, dunkel, Navigation ausgeklappt                  |
-| --------------------------------------------------------- | ---------------------------------------------------------- |
-| ![Dashboard hell](screenshots/dashboard-light.png)        | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
-| **Layout bearbeiten**                                     | **Eigenes Layout** (nach Verschieben / Größe ändern)       |
-| ![Layout bearbeiten](screenshots/dashboard-edit.png)      | ![Eigenes Layout](screenshots/dashboard-custom.png)        |
-| **1 Spalte:** Rollen                                      | **2 Spalten:** Clients                                     |
-| ![1 Spalte](screenshots/layout-1-roles.png)               | ![2 Spalten](screenshots/layout-2-clients.png)             |
-| **3 Spalten:** POS-Konfiguration                          | **Navigation:** Gruppe Systemverwaltung                    |
-| ![3 Spalten](screenshots/layout-3-pos-config.png)         | ![Navigation](screenshots/navigation-drawer.png)           |
-| **Master-Detail:** Kassenliste                            | **Detail:** Allgemein                                      |
-| ![Kassenliste](screenshots/master-list.png)               | ![Detail Allgemein](screenshots/master-detail-general.png) |
-| **Detail:** History                                       | **Detail:** ungespeicherte Änderungen                      |
-| ![Detail History](screenshots/master-detail-history.png)  | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)      |
-| **AppDialog:** Bestätigung                                | **AppDialog:** eigener Inhalt                              |
-| ![Bestätigung](screenshots/app-dialog-confirm.png)        | ![Eigener Inhalt](screenshots/app-dialog-content.png)      |
-| **Einstellungen:** Allgemein (English, Startseite Rollen) | **Einstellungen:** Suche                                   |
-| ![Allgemein](screenshots/settings-general.png)            | ![Suche](screenshots/settings-search.png)                  |
-| **Einstellungen:** Darstellung                            | **Darstellung:** Alle kompakt                              |
-| ![Einstellungen](screenshots/settings-default.png)        | ![Alle kompakt](screenshots/settings-dense-all.png)        |
-| **Alle kompakt:** Rollen                                  | **Skalierung:** 125 %, Schrift groß                        |
-| ![Rollen kompakt](screenshots/dense-roles.png)            | ![Skalierung 125 %](screenshots/settings-scale.png)        |
-| **Skalierung:** 80 %, Schrift klein                       | **Benutzermenü** (dunkel)                                  |
-| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)    | ![Benutzermenü](screenshots/account-menu.png)              |
-| **Material 2:** 3 Spalten                                 | **Handy**                                                  |
-| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png) | ![Handy](screenshots/mobile-dashboard.png)                 |
+| Dashboard, Noir Gold hell                                     | Dashboard, dunkel, Navigation ausgeklappt                  |
+| ------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Dashboard hell](screenshots/dashboard-light.png)            | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
+| **Layout bearbeiten**                                         | **Eigenes Layout** (nach Verschieben / Größe ändern)       |
+| ![Layout bearbeiten](screenshots/dashboard-edit.png)          | ![Eigenes Layout](screenshots/dashboard-custom.png)        |
+| **1 Spalte:** Rollen                                          | **2 Spalten:** Clients                                     |
+| ![1 Spalte](screenshots/layout-1-roles.png)                   | ![2 Spalten](screenshots/layout-2-clients.png)             |
+| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Gruppe Systemverwaltung                    |
+| ![3 Spalten](screenshots/layout-3-pos-config.png)             | ![Navigation](screenshots/navigation-drawer.png)           |
+| **Master-Detail:** Kassenliste                                | **Detail:** Allgemein                                      |
+| ![Kassenliste](screenshots/master-list.png)                   | ![Detail Allgemein](screenshots/master-detail-general.png) |
+| **Detail:** History                                           | **Detail:** ungespeicherte Änderungen                      |
+| ![Detail History](screenshots/master-detail-history.png)      | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)      |
+| **AppDialog:** Bestätigung                                    | **AppDialog:** eigener Inhalt                              |
+| ![Bestätigung](screenshots/app-dialog-confirm.png)            | ![Eigener Inhalt](screenshots/app-dialog-content.png)      |
+| **Logfiles anfordern** (eigene Dialog-Komponente)             |                                                            |
+| ![Logfiles anfordern](screenshots/logfile-request-dialog.png) |                                                            |
+| **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                   |
+| ![Allgemein](screenshots/settings-general.png)                | ![Suche](screenshots/settings-search.png)                  |
+| **Einstellungen:** Darstellung                                | **Darstellung:** Alle kompakt                              |
+| ![Einstellungen](screenshots/settings-default.png)            | ![Alle kompakt](screenshots/settings-dense-all.png)        |
+| **Alle kompakt:** Rollen                                      | **Skalierung:** 125 %, Schrift groß                        |
+| ![Rollen kompakt](screenshots/dense-roles.png)                | ![Skalierung 125 %](screenshots/settings-scale.png)        |
+| **Skalierung:** 80 %, Schrift klein                           | **Benutzermenü** (dunkel)                                  |
+| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)        | ![Benutzermenü](screenshots/account-menu.png)              |
+| **Material 2:** 3 Spalten                                     | **Handy**                                                  |
+| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png)     | ![Handy](screenshots/mobile-dashboard.png)                 |
 
 | Ocean, Dunkel, Auswahlmenü                                | Forest, Hell                                           |
 | --------------------------------------------------------- | ------------------------------------------------------ |
@@ -125,6 +127,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
 | `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
 | `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`      | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                               |
+| `src/components/LogfileRequestDialog.vue`                              | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                  |
 | `src/composables/useUnsavedChanges.ts`                                 | fragt vor dem Verwerfen ungespeicherter Änderungen: Dialog beim Verlassen der Seite und beim Wechsel des Datensatzes, Browser-Warnung beim Schließen des Tabs                                             |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
@@ -244,6 +247,22 @@ Im Template mit eigenem Inhalt (Slot) und `v-model`:
 | `width`      | Breite als CSS-Wert, z. B. `'90vw'` oder `'800px'`, nie breiter als das Fenster (Standard 560px)                           |
 
 Slot `actions` ersetzt die Buttons ganz und bekommt `{ ok, cancel }`.
+
+**Eigene Dialog-Komponente mit Eingaben:** `LogfileRequestDialog.vue` zeigt
+das Muster: Felder im Standard-Slot, ein `computed` mit den Eingaben als
+`value` der Hauptaktion, `@ok` gibt es per eigenem Event (`request`) an den
+Aufrufer weiter; beim Öffnen werden die Felder geleert.
+
+```vue
+<q-btn label="Logfiles anfordern" @click="logfileDialog = true" />
+<LogfileRequestDialog v-model="logfileDialog" @request="requestLogfiles" />
+```
+
+```ts
+function requestLogfiles(value: LogfileRequest) {
+  // value.fileFilter: string | null, value.dateFrom: 'TT.MM.JJJJ' | null
+}
+```
 
 **Hinweis zu `$q.dialog({ ok: { … }, cancel: { … } })`:** bei QBtn gewinnt
 `flat` immer vor `outline` (`flat` wird zuerst geprüft); für einen

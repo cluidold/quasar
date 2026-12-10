@@ -119,6 +119,7 @@
                     round
                     icon="cloud_upload"
                     aria-label="Logfiles anfordern"
+                    @click="logfileDialog = true"
                   />
                   <q-btn
                     flat
@@ -141,6 +142,8 @@
                     icon="cloud_upload"
                     label="Logfiles anfordern"
                     class="q-mt-sm"
+                    data-request-logfiles
+                    @click="logfileDialog = true"
                   />
                 </div>
               </DetailPane>
@@ -281,6 +284,7 @@
         />
       </div>
     </DetailPane>
+    <LogfileRequestDialog v-model="logfileDialog" @request="requestLogfiles" />
   </FullHeightPage>
 </template>
 
@@ -292,6 +296,8 @@ import { useRoute } from 'vue-router'
 
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
+import LogfileRequestDialog from '@/components/LogfileRequestDialog.vue'
+import type { LogfileRequest } from '@/components/LogfileRequestDialog.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import { CLIENT_STATUS, clientHistory, clients, configFiles } from '@/data/demo'
@@ -328,6 +334,21 @@ watch(
 )
 
 const dirty = computed(() => tags.value.join() !== savedTags.value.join())
+// logfile request (demo: no backend, shows what would be sent)
+const logfileDialog = ref(false)
+function requestLogfiles(value: LogfileRequest) {
+  const parts = [
+    value.fileFilter
+      ? `Dateiname enthält „${value.fileFilter}“`
+      : 'alle Dateien',
+    value.dateFrom ? `ab ${value.dateFrom}` : 'letzte 48 Stunden'
+  ]
+  $q.notify({
+    message: `Logfiles angefordert: ${parts.join(', ')}`,
+    icon: 'cloud_upload'
+  })
+}
+
 // leaving the page or switching the client asks before discarding
 useUnsavedChanges(dirty)
 function save() {
