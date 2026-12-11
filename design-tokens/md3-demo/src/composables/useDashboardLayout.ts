@@ -69,6 +69,17 @@ function load(key: string, defaults: WidgetPlacement[]): WidgetPlacement[] {
   return copy(defaults)
 }
 
+const serialize = (layout: WidgetPlacement[]) =>
+  JSON.stringify(layout.map(({ i, x, y, w, h }) => ({ i, x, y, w, h })))
+
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // not persisted, still applied
+  }
+}
+
 export interface DashboardLayout {
   layout: Ref<WidgetPlacement[]>
   reset: () => void
@@ -82,25 +93,76 @@ export function createDashboardLayout(
 ): () => DashboardLayout {
   const layout = ref<WidgetPlacement[]>(load(key, defaults))
 
-  watch(
-    layout,
-    value => {
-      try {
-        localStorage.setItem(
-          key,
-          JSON.stringify(value.map(({ i, x, y, w, h }) => ({ i, x, y, w, h })))
-        )
-      } catch {
-        // not persisted, still applied
-      }
-    },
-    { deep: true }
-  )
+  watch(layout, value => save(key, serialize(value)), { deep: true })
 
   const reset = () => {
     layout.value = copy(defaults)
   }
   return () => ({ layout, reset })
+}
+
+export interface SwitchableDashboardLayout extends DashboardLayout {
+  // a layout is stored for the current key (false: the defaults are shown)
+  custom: Ref<boolean>
+}
+
+// A layout whose storage key changes, e.g. one layout per company: on a new
+// key the layout stored for it is loaded (or the defaults). While the key
+// is null (nothing selected yet) the defaults are shown and nothing is
+// stored. Only real changes are written, so just looking at a company
+// does not store a copy of the defaults for it.
+export function useSwitchableDashboardLayout(
+  key: () => string | null,
+  defaults: WidgetPlacement[]
+): SwitchableDashboardLayout {
+  const layout = ref<WidgetPlacement[]>(copy(defaults))
+  const custom = ref(false)
+  // what is stored (or would be) for the current key
+  let current = serialize(defaults)
+
+  watch(
+    key,
+    k => {
+      layout.value = k ? load(k, defaults) : copy(defaults)
+      current = serialize(layout.value)
+      let stored = false
+      try {
+        stored = k !== null && localStorage.getItem(k) !== null
+      } catch {
+        // blocked storage
+      }
+      custom.value = stored
+    },
+    { immediate: true }
+  )
+
+  watch(
+    layout,
+    value => {
+      const k = key()
+      const next = serialize(value)
+      if (!k || next === current) return
+      current = next
+      save(k, next)
+      custom.value = true
+    },
+    { deep: true }
+  )
+
+  const reset = () => {
+    const k = key()
+    layout.value = copy(defaults)
+    current = serialize(layout.value)
+    custom.value = false
+    if (!k) return
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      // blocked storage
+    }
+  }
+
+  return { layout, reset, custom }
 }
 
 export const useDashboardLayout = createDashboardLayout(KEY, DEFAULT_LAYOUT)

@@ -1,6 +1,7 @@
 // The widgets of "Dashboard 2": id → component and default place on the
 // 12-column grid. A new widget is one entry here (plus its component);
-// the page and the stored layout pick it up automatically.
+// the page and the stored layouts (one per company) pick it up
+// automatically.
 // Row unit: 32px + 16px gap, so h: 6 ≈ 272px.
 
 import type { Component } from 'vue'
@@ -11,7 +12,6 @@ import ConfigEntriesWidget from './ConfigEntriesWidget.vue'
 import DateTimeWidget from './DateTimeWidget.vue'
 import EventsWidget from './EventsWidget.vue'
 import RolloutsWidget from './RolloutsWidget.vue'
-import { createDashboardLayout } from '@/composables/useDashboardLayout'
 import type { WidgetPlacement } from '@/composables/useDashboardLayout'
 
 export interface WidgetDefinition {
@@ -47,7 +47,10 @@ export const WIDGETS: Record<string, WidgetDefinition> = {
   }
 }
 
-export const useDashboard2Layout = createDashboardLayout(
-  'md3-demo:dashboard2-layout',
-  Object.entries(WIDGETS).map(([i, w]) => ({ i, ...w.place }))
+export const DEFAULT_LAYOUT: WidgetPlacement[] = Object.entries(WIDGETS).map(
+  ([i, w]) => ({ i, ...w.place })
 )
+
+// one stored layout per company: each company can have its own dashboard
+export const layoutKey = (companyId: number) =>
+  `md3-demo:dashboard2-layout:${companyId}`

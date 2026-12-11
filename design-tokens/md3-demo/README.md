@@ -11,7 +11,8 @@ Verwaltungsoberfläche:
   `localStorage` gespeichert („Zurücksetzen“ stellt den Standard her)
 - **Dashboard 2:** Widgets, deren Daten vom gewählten Unternehmen abhängen
   (Unternehmen wählen → Clients, Benachrichtigungen, Rollouts,
-  Konfigurationsänderungen laden), eigenes gespeichertes Layout, siehe
+  Konfigurationsänderungen laden), eigenes gespeichertes Layout je
+  Unternehmen, siehe
   [Dashboard mit abhängigen Widgets](#dashboard-mit-abhängigen-widgets-dashboard-2)
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
@@ -127,9 +128,9 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue` | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                          |
 | `src/pages/DashboardPage.vue`                                          | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                    |
 | `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                              |
-| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout; `createDashboardLayout()` für weitere Dashboards                                                                          |
+| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout; `createDashboardLayout()` für weitere Dashboards, `useSwitchableDashboardLayout()` für ein Layout je Unternehmen          |
 | `src/pages/Dashboard2Page.vue`                                         | Dashboard 2: gleiches Raster, Widgets aus `components/dashboard2/widgets.ts`, Daten über `provideDashboardData()`                                                                                         |
-| `src/components/dashboard2/*.vue`, `widgets.ts`                        | je Widget eine Komponente; `widgets.ts` ordnet ID → Komponente und Standardplatz zu                                                                                                                       |
+| `src/components/dashboard2/*.vue`, `widgets.ts`                        | je Widget eine Komponente; `widgets.ts` ordnet ID → Komponente und Standardplatz zu, `layoutKey()` ist der Speicherschlüssel je Unternehmen                                                               |
 | `src/composables/useDashboardData.ts`                                  | Unternehmensauswahl und die Daten des Unternehmens (laden, veraltete Antworten verwerfen, Fehler je Quelle), per `provide`/`inject` für alle Widgets                                                      |
 | `src/data/dashboardApi.ts`                                             | erfundene API für Dashboard 2 (Unternehmen, Statistik, Dashboard-Info) mit Verzögerung; zwei Testfirmen zeigen leere Daten und einen Fehler                                                               |
 | `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                             |
@@ -195,8 +196,12 @@ Props:
 ```
 
 ```ts
-const { layout, reset } = useDashboard2Layout()
 const { selectedCompany, reload } = provideDashboardData()
+// ein Layout je Unternehmen
+const { layout, reset, custom } = useSwitchableDashboardLayout(
+  () => (selectedCompany.value ? layoutKey(selectedCompany.value.id) : null),
+  DEFAULT_LAYOUT
+)
 ```
 
 **Widget, das die Auswahl ändert** (Unternehmen):
@@ -222,8 +227,19 @@ const { info, dataLoading } = useDashboardData()
 const segments = computed(() => /* aus info.value?.clients */)
 ```
 
+**Layout je Unternehmen:** Jedes Unternehmen hat sein eigenes Layout
+(`localStorage`-Schlüssel `md3-demo:dashboard2-layout:<id>`). Beim
+Wechsel des Unternehmens lädt das Raster dessen Layout, ohne gespeichertes
+Layout das Standardlayout. Gespeichert wird erst, wenn das Layout wirklich
+geändert wird; reines Anschauen legt keine Kopie an. „Zurücksetzen“
+löscht das Layout des aktuellen Unternehmens wieder. Solange noch kein
+Unternehmen gewählt ist, zeigt das Raster den Standard und lässt sich nicht
+bearbeiten. In einer echten App gehört das Layout eher auf den Server
+(pro Benutzer und Unternehmen); dafür `load`/`save` in
+`useSwitchableDashboardLayout()` durch API-Aufrufe ersetzen.
+
 **Neues Widget:** Komponente anlegen und in `widgets.ts` eintragen (ID,
-Komponente, Standardplatz). Seite und gespeichertes Layout übernehmen es
+Komponente, Standardplatz). Seite und gespeicherte Layouts übernehmen es
 automatisch; ein gespeichertes Layout behält die alten Plätze, das neue
 Widget kommt an seinen Standardplatz. Braucht es neue Daten, kommt das
 Feld in `DashboardInfo` bzw. ein weiterer Aufruf in `loadCompanyData()`.
@@ -243,9 +259,9 @@ Was vorher im Unternehmen-Widget stand, steht jetzt in
   Antwort einen Spinner zeigen und nicht „Keine Daten vorhanden“
 
 Das Raster selbst (Bearbeiten, Speichern, Zurücksetzen, untereinander auf
-schmalen Bildschirmen) ist dasselbe wie beim ersten Dashboard;
-`createDashboardLayout('mein-schluessel', standard)` gibt jedem Dashboard
-ein eigenes gespeichertes Layout.
+schmalen Bildschirmen) ist dasselbe wie beim ersten Dashboard. Für ein
+Dashboard mit nur einem festen Layout reicht
+`createDashboardLayout('mein-schluessel', standard)`.
 
 ## Spaltenlayout in eigenen Seiten
 

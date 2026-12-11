@@ -6,7 +6,8 @@
           {{ selectedCompany?.displayName ?? 'Dashboard' }}
         </div>
         <div class="text-body-medium text-on-surface-variant">
-          Alle Widgets zeigen die Daten des gewählten Unternehmens
+          Alle Widgets zeigen die Daten des gewählten Unternehmens ·
+          {{ custom ? 'eigenes Layout' : 'Standardlayout' }}
         </div>
       </div>
       <template v-if="editing">
@@ -15,6 +16,7 @@
           color="primary"
           icon="restart_alt"
           label="Zurücksetzen"
+          :disable="!custom"
           @click="reset"
         />
         <q-btn
@@ -31,6 +33,7 @@
           color="primary"
           icon="dashboard_customize"
           label="Layout bearbeiten"
+          :disable="!selectedCompany"
           @click="editing = true"
         />
         <q-btn
@@ -49,7 +52,9 @@
     >
       <template #avatar><q-icon name="open_with" /></template>
       Widgets ziehen zum Verschieben, an der Ecke unten rechts ziehen zum Ändern
-      der Größe. Das Layout wird automatisch gespeichert.
+      der Größe. Das Layout wird automatisch für
+      <b>{{ selectedCompany?.displayName }}</b> gespeichert, jedes Unternehmen
+      hat sein eigenes.
     </q-banner>
 
     <!-- desktop: free grid (12 columns); narrow screens: stacked in layout order -->
@@ -97,19 +102,28 @@ import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { GridItem, GridLayout } from 'grid-layout-plus'
 
-import { useDashboard2Layout, WIDGETS } from '@/components/dashboard2/widgets'
+import {
+  DEFAULT_LAYOUT,
+  layoutKey,
+  WIDGETS
+} from '@/components/dashboard2/widgets'
 import { provideDashboardData } from '@/composables/useDashboardData'
+import { useSwitchableDashboardLayout } from '@/composables/useDashboardLayout'
 import { minHeightPage, useScale } from '@/composables/useScale'
 
 const $q = useQuasar()
 // mouse deltas are screen px, the grid works in (zoomed) CSS px
 const { pageScale } = useScale()
-const { layout, reset } = useDashboard2Layout()
-
 // loads the companies, then the data of the selected company, and hands it
 // to every widget below this page (useDashboardData)
 const { selectedCompany, companiesLoading, dataLoading, reload } =
   provideDashboardData()
+
+// the layout follows the company: each one has its own (or the default)
+const { layout, reset, custom } = useSwitchableDashboardLayout(
+  () => (selectedCompany.value ? layoutKey(selectedCompany.value.id) : null),
+  DEFAULT_LAYOUT
+)
 
 const editing = ref(false)
 // dragging needs room: the free grid from md up, below that a stacked list
