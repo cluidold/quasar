@@ -11,6 +11,8 @@
         class="dashboard-widget__icon"
       />
       <div class="col text-title-medium ellipsis">{{ title }}</div>
+      <!-- extra header buttons of a widget, e.g. reload -->
+      <slot name="actions" />
       <q-btn
         flat
         round
@@ -77,6 +79,8 @@ defineProps<{
   color: var(--q-primary);
 }
 .dashboard-widget__body {
+  // anchor for q-inner-loading inside a widget
+  position: relative;
   padding: 8px 16px 16px;
   min-height: 0;
   overflow: auto;

@@ -9,6 +9,10 @@ Verwaltungsoberfläche:
   Fortschritt, Ereignisliste); über „Layout bearbeiten“ lassen sich die
   Widgets verschieben und in der Größe ändern, das Layout wird im
   `localStorage` gespeichert („Zurücksetzen“ stellt den Standard her)
+- **Dashboard 2:** Widgets, deren Daten vom gewählten Unternehmen abhängen
+  (Unternehmen wählen → Clients, Benachrichtigungen, Rollouts,
+  Konfigurationsänderungen laden), eigenes gespeichertes Layout, siehe
+  [Dashboard mit abhängigen Widgets](#dashboard-mit-abhängigen-widgets-dashboard-2)
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
   Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
@@ -51,6 +55,8 @@ Verwaltungsoberfläche:
 | ![Dashboard hell](screenshots/dashboard-light.png)            | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
 | **Layout bearbeiten**                                         | **Eigenes Layout** (nach Verschieben / Größe ändern)       |
 | ![Layout bearbeiten](screenshots/dashboard-edit.png)          | ![Eigenes Layout](screenshots/dashboard-custom.png)        |
+| **Dashboard 2:** Widgets je Unternehmen                       |                                                            |
+| ![Dashboard 2](screenshots/dashboard2.png)                    |                                                            |
 | **1 Spalte:** Rollen                                          | **2 Spalten:** Clients                                     |
 | ![1 Spalte](screenshots/layout-1-roles.png)                   | ![2 Spalten](screenshots/layout-2-clients.png)             |
 | **3 Spalten:** POS-Konfiguration                              | **Navigation:** Gruppe Systemverwaltung                    |
@@ -121,7 +127,11 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue` | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                          |
 | `src/pages/DashboardPage.vue`                                          | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                    |
 | `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                              |
-| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout                                                                                                                            |
+| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout; `createDashboardLayout()` für weitere Dashboards                                                                          |
+| `src/pages/Dashboard2Page.vue`                                         | Dashboard 2: gleiches Raster, Widgets aus `components/dashboard2/widgets.ts`, Daten über `provideDashboardData()`                                                                                         |
+| `src/components/dashboard2/*.vue`, `widgets.ts`                        | je Widget eine Komponente; `widgets.ts` ordnet ID → Komponente und Standardplatz zu                                                                                                                       |
+| `src/composables/useDashboardData.ts`                                  | Unternehmensauswahl und die Daten des Unternehmens (laden, veraltete Antworten verwerfen, Fehler je Quelle), per `provide`/`inject` für alle Widgets                                                      |
+| `src/data/dashboardApi.ts`                                             | erfundene API für Dashboard 2 (Unternehmen, Statistik, Dashboard-Info) mit Verzögerung; zwei Testfirmen zeigen leere Daten und einen Fehler                                                               |
 | `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                             |
 | `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                        |
 | `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
@@ -155,6 +165,87 @@ Die CSS-Dateien werden aus `../theming` importiert, damit die Demo immer den
 aktuellen Stand zeigt. Für eine eigenständige App kopierst du
 `quasar.variables.scss`, `quasarmdv3.css`, `quasarmdv3-schemes.css` und
 `quasarmdv3-schemes.json` nach `src/css/` und passt die Importpfade an.
+
+## Dashboard mit abhängigen Widgets (Dashboard 2)
+
+Im Raster werden die Widgets in einer Schleife über das Layout gerendert
+(`v-for` über `GridItem`). Es gibt daher keine Stelle mehr, an der man ein
+Event des einen Widgets (`@dashboard-info-loaded` am Unternehmen-Widget) mit
+einer Prop des anderen (`:chart-data` am Clients-Widget) verdrahtet. Der
+Datenfluss wandert deshalb aus den Widgets in ein Composable, das die Seite
+bereitstellt und jedes Widget selbst abholt:
+
+```
+Dashboard2Page ── provideDashboardData()   lädt Unternehmen, dann je Unternehmen
+ │                                          Dashboard-Info + Statistik
+ ├─ CompaniesWidget       selectCompany(), reload(), stats
+ ├─ ClientsWidget         info.clients,  dataLoading
+ ├─ EventsWidget          info.events,   dataLoading
+ ├─ RolloutsWidget        info.rollouts
+ └─ ConfigEntriesWidget   info.configEntries
+```
+
+**Seite:** stellt die Daten bereit und rendert die Widgets nach ID, ohne
+Props:
+
+```vue
+<GridItem v-for="item in layout" :key="item.i" v-bind="item">
+  <component :is="WIDGETS[item.i]?.component" />
+</GridItem>
+```
+
+```ts
+const { layout, reset } = useDashboard2Layout()
+const { selectedCompany, reload } = provideDashboardData()
+```
+
+**Widget, das die Auswahl ändert** (Unternehmen):
+
+```ts
+const { companies, selectedCompany, stats, selectCompany, reload } =
+  useDashboardData()
+```
+
+```vue
+<q-select
+  :model-value="selectedCompany"
+  :options="companies"
+  option-label="displayName"
+  @update:model-value="selectCompany"
+/>
+```
+
+**Widget, das nur anzeigt** (Clients, Events, …):
+
+```ts
+const { info, dataLoading } = useDashboardData()
+const segments = computed(() => /* aus info.value?.clients */)
+```
+
+**Neues Widget:** Komponente anlegen und in `widgets.ts` eintragen (ID,
+Komponente, Standardplatz). Seite und gespeichertes Layout übernehmen es
+automatisch; ein gespeichertes Layout behält die alten Plätze, das neue
+Widget kommt an seinen Standardplatz. Braucht es neue Daten, kommt das
+Feld in `DashboardInfo` bzw. ein weiterer Aufruf in `loadCompanyData()`.
+
+Was vorher im Unternehmen-Widget stand, steht jetzt in
+`useDashboardData.ts`:
+
+- Laden der Unternehmen beim Öffnen der Seite (nicht mehr im Widget: das
+  Laden hängt so nicht davon ab, wo oder ob das Widget im Layout steht)
+- Auswahl wiederherstellen (gespeicherte ID, sonst das einzige bzw. erste
+  Unternehmen)
+- Dashboard-Info und Statistik mit `Promise.allSettled`: fällt eine
+  Quelle aus, zeigt die andere trotzdem ihre Daten
+- Request-Zähler: nur die Antwort der zuletzt gewählten Firma kommt an,
+  auch wenn eine ältere später zurückkommt
+- `dataLoading` beginnt mit `true`, damit die Widgets bis zur ersten
+  Antwort einen Spinner zeigen und nicht „Keine Daten vorhanden“
+
+Das Raster selbst (Bearbeiten, Speichern, Zurücksetzen, untereinander auf
+schmalen Bildschirmen) ist dasselbe wie beim ersten Dashboard;
+`createDashboardLayout('mein-schluessel', standard)` gibt jedem Dashboard
+ein eigenes gespeichertes Layout.
 
 ## Spaltenlayout in eigenen Seiten
 
