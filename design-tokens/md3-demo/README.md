@@ -24,7 +24,9 @@ Verwaltungsoberfläche:
 - **Einstellungen** in drei Tabs (der Tab steht in der URL,
   `/einstellungen/allgemein|suche|darstellung`), jeweils mit Live-Vorschau:
   - **Allgemein:** Sprache (schaltet Quasars Sprachpaket um: Tabellen,
-    Datumsauswahl, Dialoge) und Startseite beim Öffnen der App
+    Datumsauswahl, Dialoge), Startseite beim Öffnen der App und Schalter
+    für die Navigation: Gruppen als Abschnitte mit Label (neu, Standard)
+    oder als aufklappbare Untermenüs (alt)
   - **Suche:** Suchmodus (enthält / beginnt mit / genau), Groß-/Klein-
     schreibung, Akzente ignorieren, Mindestzeichen, durchsuchte Felder,
     Verzögerung, Einträge pro Seite – gilt für die Kassenliste und den
@@ -136,7 +138,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/data/dashboardApi.ts`                                             | erfundene API für Dashboard 2 (Unternehmen, Statistik, Dashboard-Info) mit Verzögerung; zwei Testfirmen zeigen leere Daten und einen Fehler                                                               |
 | `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                             |
 | `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                        |
-| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
+| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`), Startseite (beim App-Start per `router.beforeEach`) und Navigationsstil (`sections` / `submenus`)                                                            |
 | `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
 | `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`      | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                               |
 | `src/components/LogfileRequestDialog.vue`                              | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                  |

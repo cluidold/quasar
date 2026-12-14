@@ -21,8 +21,57 @@
     </component>
   </nav>
 
-  <!-- expanded: M3 navigation drawer; a group is a section with a label
-       and its children as regular entries below it -->
+  <!-- expanded, "Untermenüs" (Einstellungen → Allgemein): groups as
+       expansion items with their children inside -->
+  <q-list
+    v-else-if="navigationStyle === 'submenus'"
+    ref="list"
+    padding
+    class="app-drawer-list"
+  >
+    <template v-for="entry in navigation" :key="entry.label">
+      <q-expansion-item
+        v-if="isGroup(entry)"
+        :model-value="open[entry.label] === true"
+        @update:model-value="(v: boolean) => (open[entry.label] = v)"
+        :icon="entry.icon"
+        :label="entry.label"
+        :header-class="{ 'app-drawer-list__group--active': isActive(entry) }"
+        class="app-drawer-list__group"
+        :data-group="entry.label"
+      >
+        <q-item
+          v-for="child in entry.children"
+          :key="child.to"
+          clickable
+          :to="child.to"
+          exact
+          :active="isActive(child)"
+          class="app-drawer-list__child"
+        >
+          <q-item-section avatar><q-icon :name="child.icon" /></q-item-section>
+          <q-item-section>
+            <q-item-label>{{ child.label }}</q-item-label>
+            <q-item-label v-if="child.caption" caption>{{
+              child.caption
+            }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-expansion-item>
+      <q-item v-else clickable :to="entry.to" exact :active="isActive(entry)">
+        <q-item-section avatar><q-icon :name="entry.icon" /></q-item-section>
+        <q-item-section>
+          <q-item-label>{{ entry.label }}</q-item-label>
+          <q-item-label v-if="entry.caption" caption>{{
+            entry.caption
+          }}</q-item-label>
+        </q-item-section>
+      </q-item>
+    </template>
+  </q-list>
+
+  <!-- expanded, "Abschnitte" (default): M3 navigation drawer; a group is a
+       section with a label and its children as regular entries below it -->
   <q-list v-else ref="list" padding class="app-drawer-list">
     <template v-for="(entry, index) in navigation" :key="entry.label">
       <section
@@ -78,16 +127,18 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, reactive, useTemplateRef, watch } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { useGeneralSettings } from '@/composables/useGeneralSettings'
 import { isGroup, isLinkActive, navigation } from '@/data/navigation'
 import type { NavEntry } from '@/data/navigation'
 
 const props = defineProps<{
   rail: boolean
-  // group the rail asked for: the drawer scrolls its section into view
+  // group the rail asked for: the drawer opens it (submenus) and scrolls it
+  // into view
   openGroup?: string | null
 }>()
 const emit = defineEmits<{ expand: [group: string] }>()
@@ -107,11 +158,23 @@ const afterGroup = (index: number) => {
 const sectionId = (label: string) =>
   `nav-group-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
+// Einstellungen → Allgemein → Navigation: sections (new) or submenus (old)
+const { settings } = useGeneralSettings()
+const navigationStyle = computed(() => settings.navigationStyle)
+
+// submenus: groups start open when they contain the current page
+const open = reactive<Record<string, boolean>>(
+  Object.fromEntries(
+    navigation.filter(isGroup).map(g => [g.label, isActive(g)])
+  )
+)
+
 // rail → drawer: show the group that was clicked in the rail
 const list = useTemplateRef<ComponentPublicInstance>('list')
 watch(
   () => [props.rail, props.openGroup] as const,
   async ([rail, group]) => {
+    if (group) open[group] = true
     if (rail || !group) return
     await nextTick()
     const el: unknown = list.value?.$el
@@ -199,6 +262,14 @@ watch(
 }
 .app-rail__item--active .app-rail__label {
   font-weight: 700;
+}
+
+.app-drawer-list__group--active {
+  color: var(--md-sys-color-on-surface, var(--q-primary));
+  font-weight: 600;
+}
+.app-drawer-list__child.q-item {
+  padding-left: 32px;
 }
 
 // section label (M3 drawer headline): small caps-like label above the
