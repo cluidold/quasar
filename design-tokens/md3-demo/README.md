@@ -15,6 +15,11 @@ Verwaltungsoberfläche:
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück;
   bei ungespeicherten Änderungen fragt ein Dialog vor dem Verlassen
   („Möchten Sie die ungespeicherten Änderungen wirklich verwerfen?“)
+- **Rollen** (System → Rollen): bearbeiten über den Stift oder Doppelklick
+  auf die Zeile, „Neue Rolle“ mit demselben Dialog (Name eindeutig und
+  Pflicht, Code nur ganze Zahl); Löschen einzeln oder die Auswahl mit
+  Bestätigung per `AppDialog`. Die Änderungen gelten bis zum Verlassen der
+  Seite (Beispieldaten)
 - **Einstellungen** in drei Tabs (der Tab steht in der URL,
   `/einstellungen/allgemein|suche|darstellung`), jeweils mit Live-Vorschau:
   - **Allgemein:** Sprache (schaltet Quasars Sprachpaket um: Tabellen,
@@ -61,8 +66,10 @@ Verwaltungsoberfläche:
 | ![Detail History](screenshots/master-detail-history.png)      | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)      |
 | **AppDialog:** Bestätigung                                    | **AppDialog:** eigener Inhalt                              |
 | ![Bestätigung](screenshots/app-dialog-confirm.png)            | ![Eigener Inhalt](screenshots/app-dialog-content.png)      |
-| **Logfiles anfordern** (eigene Dialog-Komponente)             |                                                            |
-| ![Logfiles anfordern](screenshots/logfile-request-dialog.png) |                                                            |
+| **Logfiles anfordern** (eigene Dialog-Komponente)             | **Rolle bearbeiten** (eigene Dialog-Komponente)            |
+| ![Logfiles anfordern](screenshots/logfile-request-dialog.png) | ![Rolle bearbeiten](screenshots/role-edit-dialog.png)      |
+| **Rolle löschen** (`confirm`, destruktiv)                     |                                                            |
+| ![Rolle löschen](screenshots/role-delete-dialog.png)          |                                                            |
 | **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                   |
 | ![Allgemein](screenshots/settings-general.png)                | ![Suche](screenshots/settings-search.png)                  |
 | **Einstellungen:** Darstellung                                | **Darstellung:** Alle kompakt                              |
@@ -128,6 +135,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
 | `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`      | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                               |
 | `src/components/LogfileRequestDialog.vue`                              | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                  |
+| `src/components/RoleEditDialog.vue`                                    | Rolle bearbeiten oder anlegen (`role = null`) auf Basis von `AppDialog`, mit Prüfung (Name Pflicht und eindeutig, Code ganze Zahl); gibt die Werte per `@save` zurück                                     |
 | `src/composables/useUnsavedChanges.ts`                                 | fragt vor dem Verwerfen ungespeicherter Änderungen: Dialog beim Verlassen der Seite und beim Wechsel des Datensatzes, Browser-Warnung beim Schließen des Tabs                                             |
 | `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                |
 | `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                             |
@@ -261,6 +269,27 @@ Aufrufer weiter; beim Öffnen werden die Felder geleert.
 ```ts
 function requestLogfiles(value: LogfileRequest) {
   // value.fileFilter: string | null, value.dateFrom: 'TT.MM.JJJJ' | null
+}
+```
+
+`RoleEditDialog.vue` nutzt dasselbe Muster zum Bearbeiten: die Rolle kommt
+als Prop (`null` = neu), die Felder werden beim Öffnen daraus befüllt, die
+Hauptaktion ist gesperrt, solange eine Prüfung fehlschlägt. Löschen in
+`RolesPage.vue` ist ein `confirm()`:
+
+```ts
+const { confirm } = useAppDialog()
+
+async function deleteRoles(targets: Role[]) {
+  const ok = await confirm({
+    title: 'Rolle löschen?',
+    message: `Die Rolle „${targets[0].name}“ wird gelöscht. …`,
+    icon: 'delete',
+    confirmLabel: 'Löschen',
+    destructive: true
+  })
+  if (!ok) return
+  // … löschen
 }
 ```
 
