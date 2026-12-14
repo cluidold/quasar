@@ -38,6 +38,12 @@ const routes = [
         meta: { title: 'Rollen' },
         component: () => import('@/pages/RolesPage.vue')
       },
+      {
+        // edit a role (id) or create one (neu)
+        path: 'system/rollen/:id(\\d+|neu)',
+        meta: { title: 'Rolle' },
+        component: () => import('@/pages/RoleDetailPage.vue')
+      },
       { path: 'einstellungen', redirect: '/einstellungen/allgemein' },
       {
         // one tab per topic, the tab is part of the URL
