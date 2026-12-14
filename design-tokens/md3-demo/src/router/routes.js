@@ -39,9 +39,14 @@ const routes = [
         component: () => import('@/pages/RolesPage.vue')
       },
       {
-        // edit a role (id) or create one (neu)
-        path: 'system/rollen/:id(\\d+|neu)',
-        meta: { title: 'Rolle' },
+        // role editor: create (neu) or edit (id); the title is in the app bar
+        path: 'system/rollen/neu',
+        meta: { title: 'Neue Rolle' },
+        component: () => import('@/pages/RoleDetailPage.vue')
+      },
+      {
+        path: 'system/rollen/:id(\\d+)',
+        meta: { title: 'Rolle bearbeiten' },
         component: () => import('@/pages/RoleDetailPage.vue')
       },
       { path: 'einstellungen', redirect: '/einstellungen/allgemein' },

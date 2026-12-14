@@ -1,144 +1,92 @@
 <template>
-  <FullHeightPage>
-    <q-card
-      v-if="isNew || role"
-      flat
-      bordered
-      class="role-detail col column no-wrap"
-    >
-      <!-- fixed header: back to the list, title, position in the list -->
-      <div class="role-detail__header row items-center no-wrap">
-        <q-btn
-          flat
-          round
-          icon="arrow_back"
-          aria-label="Zurück zur Liste"
-          :to="LIST"
+  <!-- Editor of a role: the title is in the app bar (route meta), the card
+       spans the full width and is only as high as its content -->
+  <q-page class="q-pa-md" :style-fn="minHeightPage">
+    <q-card v-if="isNew || role" flat bordered class="role-detail">
+      <div class="role-detail__form">
+        <q-input
+          v-model="form.name"
+          outlined
+          label="Name *"
+          :autofocus="isNew"
+          :rules="[nameRule]"
+          hide-bottom-space
+          data-role-name
         />
-        <div class="col q-ml-sm" style="min-width: 0">
-          <div class="text-title-large ellipsis" data-role-title>
-            {{ role ? role.name : 'Neue Rolle' }}
-          </div>
-          <div class="text-body-medium text-on-surface-variant ellipsis">
-            {{
-              role
-                ? `${role.product} · ID ${role.id}`
-                : 'noch nicht gespeichert'
-            }}
-          </div>
-        </div>
-        <template v-if="role">
-          <q-btn
-            flat
-            round
-            icon="delete"
-            aria-label="Rolle löschen"
-            data-role-detail-delete
-            @click="remove"
-          />
-          <span class="text-body-small text-on-surface-variant q-mx-sm gt-xs">
-            {{ index + 1 }} / {{ sortedRoles.length }}
-          </span>
-          <q-btn
-            flat
-            round
-            icon="chevron_left"
-            aria-label="Vorherige Rolle"
-            :disable="index === 0"
-            :to="neighbour(-1)"
-          />
-          <q-btn
-            flat
-            round
-            icon="chevron_right"
-            aria-label="Nächste Rolle"
-            :disable="index === sortedRoles.length - 1"
-            :to="neighbour(1)"
-          />
-        </template>
+        <q-select
+          v-model="form.product"
+          outlined
+          label="Produkt"
+          :options="ROLE_PRODUCTS"
+          data-role-product
+        />
+        <q-input
+          v-model="form.description"
+          outlined
+          label="Beschreibung"
+          class="role-detail__wide"
+          data-role-description
+        />
+        <q-input
+          v-model="form.code"
+          outlined
+          label="Code (optional)"
+          :rules="[codeRule]"
+          hide-bottom-space
+          data-role-code
+        />
+        <q-checkbox
+          v-model="form.isDefault"
+          label="Standardrolle (neuen Benutzern automatisch zugewiesen)"
+          class="role-detail__wide"
+          data-role-default
+        />
       </div>
 
-      <!-- scrolling form -->
-      <div class="role-detail__body col scroll">
-        <div class="role-detail__form">
-          <q-input
-            v-model="form.name"
-            outlined
-            label="Name *"
-            :autofocus="isNew"
-            :rules="[nameRule]"
-            hide-bottom-space
-            data-role-name
-          />
-          <q-input
-            v-model="form.description"
-            outlined
-            label="Beschreibung"
-            type="textarea"
-            autogrow
-            data-role-description
-          />
-          <div class="role-detail__pair">
-            <q-select
-              v-model="form.product"
-              outlined
-              label="Produkt"
-              :options="ROLE_PRODUCTS"
-              data-role-product
-            />
-            <q-input
-              v-model="form.code"
-              outlined
-              label="Code (optional)"
-              :rules="[codeRule]"
-              hide-bottom-space
-              data-role-code
-            />
-          </div>
-          <q-toggle
-            v-model="form.isDefault"
-            label="Standardrolle (neuen Benutzern automatisch zugewiesen)"
-            data-role-default
-          />
-        </div>
-      </div>
-
-      <!-- fixed footer: form actions -->
-      <div class="role-detail__footer row items-center no-wrap">
-        <span v-if="dirty" class="text-body-small text-on-surface-variant"
-          >Ungespeicherte Änderungen</span
-        >
-        <q-space />
-        <q-btn outline color="primary" label="Zurück" :to="LIST" />
+      <!-- actions at the end, below a divider -->
+      <div class="role-detail__actions">
         <q-btn
+          outline
           color="primary"
-          :label="isNew ? 'Anlegen' : 'Speichern'"
-          :disable="!dirty || !valid"
+          label="Abbrechen"
+          :to="LIST"
+          data-role-cancel
+        />
+        <q-btn
+          unelevated
+          color="primary"
+          label="OK"
+          :disable="!valid"
           data-role-save
           @click="save"
         />
       </div>
     </q-card>
 
-    <DetailPane v-else title="Rolle nicht gefunden">
-      <div class="q-pa-md">
+    <q-card v-else flat bordered class="role-detail">
+      <div class="role-detail__form">
+        <div class="text-title-medium role-detail__wide"
+          >Rolle nicht gefunden</div
+        >
+      </div>
+      <div class="role-detail__actions">
         <q-btn
+          unelevated
           color="primary"
           icon="arrow_back"
           label="Zur Rollenliste"
           :to="LIST"
         />
       </div>
-    </DetailPane>
-  </FullHeightPage>
+    </q-card>
+  </q-page>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import DetailPane from '@/components/DetailPane.vue'
-import FullHeightPage from '@/components/FullHeightPage.vue'
+import { minHeightPage } from '@/composables/useScale'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import { ROLE_PRODUCTS, emptyRole, useRoles } from '@/composables/useRoles'
 import type { RoleDraft } from '@/composables/useRoles'
@@ -147,21 +95,13 @@ const LIST = '/system/rollen'
 
 const route = useRoute()
 const router = useRouter()
-const { sortedRoles, findRole, nameTaken, saveRole, removeRoles } = useRoles()
+const { findRole, nameTaken, saveRole } = useRoles()
 
 // /system/rollen/neu creates a role, /system/rollen/<id> edits one
-const isNew = computed(() => route.params.id === 'neu')
+const isNew = computed(() => route.params.id === undefined)
 const role = computed(() =>
   isNew.value ? undefined : findRole(Number(route.params.id))
 )
-
-const index = computed(() =>
-  sortedRoles.value.findIndex(r => r.id === role.value?.id)
-)
-const neighbour = (step: number) => {
-  const next = sortedRoles.value[index.value + step]
-  return next ? `${LIST}/${next.id}` : ''
-}
 
 // form = what is edited, saved = what it is compared with for "dirty"
 const form = reactive<RoleDraft>(emptyRole())
@@ -175,7 +115,7 @@ const pick = (r: RoleDraft): RoleDraft => ({
   isDefault: r.isDefault
 })
 
-// load the form whenever another role is shown (prev / next, new)
+// load the form whenever another role is shown
 watch(
   () => role.value?.id,
   () => {
@@ -202,61 +142,52 @@ const valid = computed(
   () => nameRule(form.name) === true && codeRule(form.code) === true
 )
 
-// leaving the page or switching the role asks before discarding
+// "Abbrechen", the menu or the back button ask before discarding changes
 useUnsavedChanges(dirty)
 
+// OK: save (if anything changed) and back to the list
 function save() {
-  const draft: RoleDraft = {
-    ...pick(form),
-    name: form.name.trim(),
-    description: form.description.trim(),
-    code: form.code.trim()
-  }
-  const result = saveRole(role.value?.id ?? null, draft)
-  saved.value = pick(result)
-  Object.assign(form, saved.value)
-  // a new role gets its own URL (no history entry for "neu")
-  if (isNew.value) void router.replace(`${LIST}/${result.id}`)
-}
-
-async function remove() {
-  if (!role.value) return
-  if (await removeRoles([role.value])) {
-    // nothing left to save: leave without the unsaved-changes question
+  if (dirty.value) {
+    const result = saveRole(role.value?.id ?? null, {
+      ...pick(form),
+      name: form.name.trim(),
+      description: form.description.trim(),
+      code: form.code.trim()
+    })
+    saved.value = pick(result)
     Object.assign(form, saved.value)
-    void router.push(LIST)
   }
+  void router.push(LIST)
 }
 </script>
 
 <style lang="scss">
 .role-detail {
-  min-height: 0;
+  width: 100%;
 }
-.role-detail__header {
-  padding: 8px;
-  gap: 4px;
-}
-.role-detail__body {
-  min-height: 0;
-  padding: 16px;
-}
-// fields 16px apart; an error message pushes the following fields down
+// two columns, wide fields span both; one column on narrow screens.
+// Fields 16px apart; an error message pushes the following fields down
 // instead of every field reserving room for one
 .role-detail__form {
   display: grid;
-  gap: 16px;
-  max-width: 720px;
-}
-.role-detail__pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: start;
+  padding: 24px;
 }
-.role-detail__footer {
+.role-detail__wide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 599.98px) {
+  .role-detail__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.role-detail__actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 12px 16px;
   border-top: 1px solid
     var(
       --md-sys-color-outline-variant,

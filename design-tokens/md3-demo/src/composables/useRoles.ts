@@ -7,7 +7,7 @@
 //   saveRole(role.id, draft)       // update
 //   await removeRoles([role])      // asks (AppDialog), true when deleted
 
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useQuasar } from 'quasar'
 
 import { useAppDialog } from '@/composables/useAppDialog'
@@ -22,13 +22,6 @@ const roles = ref<Role[]>(sampleRoles.map(r => ({ ...r })))
 export const ROLE_PRODUCTS = [
   ...new Set(sampleRoles.map(r => r.product))
 ].sort()
-
-// list order (by name), also used for prev / next on the detail page
-const sortedRoles = computed(() =>
-  [...roles.value].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-  )
-)
 
 export const emptyRole = (): RoleDraft => ({
   name: '',
@@ -96,5 +89,5 @@ export function useRoles() {
     return true
   }
 
-  return { roles, sortedRoles, findRole, nameTaken, saveRole, removeRoles }
+  return { roles, findRole, nameTaken, saveRole, removeRoles }
 }
