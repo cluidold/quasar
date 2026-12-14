@@ -48,11 +48,17 @@
       :width="300"
       :breakpoint="1023"
     >
-      <AppNavigation
-        :rail="isRail"
-        :open-group="openGroup"
-        @expand="expandTo"
-      />
+      <!-- scrolls on its own, in the rail as well as in the drawer -->
+      <q-scroll-area
+        class="fit app-nav-scroll"
+        :thumb-style="{ width: '4px', right: '2px', borderRadius: '2px' }"
+      >
+        <AppNavigation
+          :rail="isRail"
+          :open-group="openGroup"
+          @expand="expandTo"
+        />
+      </q-scroll-area>
     </q-drawer>
 
     <q-page-container>

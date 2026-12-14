@@ -1,5 +1,6 @@
 <template>
-  <!-- Einstellungen → Allgemein: language and start page; live preview -->
+  <!-- Einstellungen → Allgemein: language, start page and navigation
+       style; live preview -->
   <PaneSplitter storage-key="settings-general" :initial="38" :limits="[25, 60]">
     <template #before>
       <DetailPane title="Allgemein">
@@ -51,6 +52,29 @@
               <q-item-label caption class="q-mt-xs">
                 Seite, die beim Öffnen der App angezeigt wird
               </q-item-label>
+            </q-item-section>
+          </q-item>
+
+          <q-separator spaced />
+          <q-item-label header>Navigation</q-item-label>
+          <q-item tag="label">
+            <q-item-section avatar><q-icon name="menu_open" /></q-item-section>
+            <q-item-section>
+              <q-item-label>Gruppen als Abschnitte</q-item-label>
+              <q-item-label caption>
+                {{
+                  sections
+                    ? 'Neu: jede Gruppe hat ein Label, ihre Seiten stehen direkt darunter'
+                    : 'Alt: Gruppen als Untermenüs zum Auf- und Zuklappen'
+                }}
+              </q-item-label>
+            </q-item-section>
+            <q-item-section side>
+              <q-toggle
+                v-model="sections"
+                aria-label="Gruppen als Abschnitte"
+                data-setting-navigation-style
+              />
             </q-item-section>
           </q-item>
         </q-list>
@@ -113,6 +137,7 @@ import type { QTableColumn } from 'quasar'
 import DetailPane from '@/components/DetailPane.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
 import {
+  GENERAL_DEFAULTS,
   LANGUAGES,
   START_PAGES,
   useGeneralSettings
@@ -130,8 +155,18 @@ const startPageOptions = START_PAGES.map(p => ({
   icon: p.icon
 }))
 const isDefault = computed(
-  () => settings.language === 'de-DE' && settings.startPage === '/'
+  () =>
+    settings.language === GENERAL_DEFAULTS.language &&
+    settings.startPage === GENERAL_DEFAULTS.startPage &&
+    settings.navigationStyle === GENERAL_DEFAULTS.navigationStyle
 )
+// the switch: on = sections (new drawer), off = submenus (old drawer)
+const sections = computed({
+  get: () => settings.navigationStyle === 'sections',
+  set: (value: boolean) => {
+    settings.navigationStyle = value ? 'sections' : 'submenus'
+  }
+})
 
 const date = ref('2026/12/04')
 const columns: QTableColumn<Client>[] = [

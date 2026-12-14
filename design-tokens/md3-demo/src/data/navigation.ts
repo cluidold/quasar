@@ -32,6 +32,13 @@ export const isLinkActive = (link: NavLink, path: string) =>
 export const navigation: NavEntry[] = [
   { label: 'Dashboard', icon: 'space_dashboard', to: '/' },
   {
+    label: 'Dashboard 2',
+    railLabel: 'Dash 2',
+    icon: 'dashboard',
+    to: '/dashboard2',
+    caption: 'Widgets je Unternehmen'
+  },
+  {
     label: 'Clients',
     icon: 'point_of_sale',
     children: [

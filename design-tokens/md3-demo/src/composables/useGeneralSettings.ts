@@ -4,6 +4,8 @@
 //   picker, editor, dialogs …) and <html lang>. The demo's own texts are
 //   German only; an app with vue-i18n would switch its locale here too.
 // - startPage: where the app opens when it is started on "/" (dashboard).
+// - navigationStyle: groups in the expanded drawer as sections with a
+//   label (new) or as expandable submenus (old). The rail is the same.
 
 import { watch } from 'vue'
 import { Lang } from 'quasar'
@@ -53,17 +55,28 @@ export const START_PAGES: NavLink[] = navigation.flatMap(entry =>
   isGroup(entry) ? entry.children : [entry]
 )
 
+export const NAVIGATION_STYLES = ['sections', 'submenus'] as const
+export type NavigationStyle = (typeof NAVIGATION_STYLES)[number]
+
 interface GeneralSettings {
   language: Language
   startPage: string
+  navigationStyle: NavigationStyle
+}
+
+export const GENERAL_DEFAULTS: GeneralSettings = {
+  language: 'de-DE',
+  startPage: '/',
+  navigationStyle: 'sections'
 }
 
 const { state, reset } = storedSettings<GeneralSettings>(
   'settings:general',
-  { language: 'de-DE', startPage: '/' },
+  GENERAL_DEFAULTS,
   {
     language: v => LANGUAGES.some(l => l.value === v),
-    startPage: v => START_PAGES.some(p => p.to === v)
+    startPage: v => START_PAGES.some(p => p.to === v),
+    navigationStyle: v => NAVIGATION_STYLES.some(s => s === v)
   }
 )
 

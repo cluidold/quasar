@@ -9,8 +9,14 @@ Verwaltungsoberfläche:
   Fortschritt, Ereignisliste); über „Layout bearbeiten“ lassen sich die
   Widgets verschieben und in der Größe ändern, das Layout wird im
   `localStorage` gespeichert („Zurücksetzen“ stellt den Standard her)
+- **Dashboard 2:** Widgets, deren Daten vom gewählten Unternehmen abhängen
+  (Unternehmen wählen → Clients, Benachrichtigungen, Rollouts,
+  Konfigurationsänderungen laden), eigenes gespeichertes Layout je
+  Unternehmen, siehe
+  [Dashboard mit abhängigen Widgets](#dashboard-mit-abhängigen-widgets-dashboard-2)
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
-  Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
+  Navigation Drawer, Gruppen als Abschnitte mit Label statt Untermenü
+  (Menü-Button oben links, wird gespeichert); beide scrollen
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück;
   bei ungespeicherten Änderungen fragt ein Dialog vor dem Verlassen
@@ -23,7 +29,9 @@ Verwaltungsoberfläche:
 - **Einstellungen** in drei Tabs (der Tab steht in der URL,
   `/einstellungen/allgemein|suche|darstellung`), jeweils mit Live-Vorschau:
   - **Allgemein:** Sprache (schaltet Quasars Sprachpaket um: Tabellen,
-    Datumsauswahl, Dialoge) und Startseite beim Öffnen der App
+    Datumsauswahl, Dialoge), Startseite beim Öffnen der App und Schalter
+    für die Navigation: Gruppen als Abschnitte mit Label (neu, Standard)
+    oder als aufklappbare Untermenüs (alt)
   - **Suche:** Suchmodus (enthält / beginnt mit / genau), Groß-/Klein-
     schreibung, Akzente ignorieren, Mindestzeichen, durchsuchte Felder,
     Verzögerung, Einträge pro Seite – gilt für die Kassenliste und den
@@ -56,9 +64,11 @@ Verwaltungsoberfläche:
 | ![Dashboard hell](screenshots/dashboard-light.png)            | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
 | **Layout bearbeiten**                                         | **Eigenes Layout** (nach Verschieben / Größe ändern)       |
 | ![Layout bearbeiten](screenshots/dashboard-edit.png)          | ![Eigenes Layout](screenshots/dashboard-custom.png)        |
+| **Dashboard 2:** Widgets je Unternehmen                       |                                                            |
+| ![Dashboard 2](screenshots/dashboard2.png)                    |                                                            |
 | **1 Spalte:** Rollen                                          | **2 Spalten:** Clients                                     |
 | ![1 Spalte](screenshots/layout-1-roles.png)                   | ![2 Spalten](screenshots/layout-2-clients.png)             |
-| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Gruppe Systemverwaltung                    |
+| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Drawer mit Gruppen-Labels                  |
 | ![3 Spalten](screenshots/layout-3-pos-config.png)             | ![Navigation](screenshots/navigation-drawer.png)           |
 | **Master-Detail:** Kassenliste                                | **Detail:** Allgemein                                      |
 | ![Kassenliste](screenshots/master-list.png)                   | ![Detail Allgemein](screenshots/master-detail-general.png) |
@@ -120,7 +130,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/data/navigation.ts`                                               | Menüstruktur (Einträge und Gruppen) für Rail und Drawer                                                                                                                                                   |
 | `src/data/demo.ts`                                                     | erfundene Beispieldaten (Kassen, Ereignisse, Rollen, Konfiguration)                                                                                                                                       |
 | `src/layouts/MainLayout.vue`                                           | Kopfleiste mit Seitentitel, Navigation (Rail / Drawer), Fußzeile                                                                                                                                          |
-| `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer mit Gruppen (ausgeklappt)                                                                                                                                        |
+| `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer (ausgeklappt): Gruppen als Abschnitt mit Label, die Einträge darunter direkt anklickbar; ein Klick auf eine Gruppe in der Rail klappt aus und scrollt zu ihr     |
 | `src/components/AccountMenu.vue`                                       | Avatar in der Kopfleiste mit ausklappendem Benutzermenü (Name, Rolle, Profil, Einstellungen, Logout)                                                                                                      |
 | `src/components/FullHeightPage.vue`                                    | `q-page`, die genau den sichtbaren Bereich zwischen Kopf- und Fußzeile füllt                                                                                                                              |
 | `src/components/PaneSplitter.vue`                                      | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                    |
@@ -128,10 +138,14 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue` | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                          |
 | `src/pages/DashboardPage.vue`                                          | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                    |
 | `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                              |
-| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout                                                                                                                            |
+| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout; `createDashboardLayout()` für weitere Dashboards, `useSwitchableDashboardLayout()` für ein Layout je Unternehmen          |
+| `src/pages/Dashboard2Page.vue`                                         | Dashboard 2: gleiches Raster, Widgets aus `components/dashboard2/widgets.ts`, Daten über `provideDashboardData()`                                                                                         |
+| `src/components/dashboard2/*.vue`, `widgets.ts`                        | je Widget eine Komponente; `widgets.ts` ordnet ID → Komponente und Standardplatz zu, `layoutKey()` ist der Speicherschlüssel je Unternehmen                                                               |
+| `src/composables/useDashboardData.ts`                                  | Unternehmensauswahl und die Daten des Unternehmens (laden, veraltete Antworten verwerfen, Fehler je Quelle), per `provide`/`inject` für alle Widgets                                                      |
+| `src/data/dashboardApi.ts`                                             | erfundene API für Dashboard 2 (Unternehmen, Statistik, Dashboard-Info) mit Verzögerung; zwei Testfirmen zeigen leere Daten und einen Fehler                                                               |
 | `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                             |
 | `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                        |
-| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`) und Startseite (beim App-Start per `router.beforeEach`)                                                                                                       |
+| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`), Startseite (beim App-Start per `router.beforeEach`) und Navigationsstil (`sections` / `submenus`)                                                            |
 | `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                          |
 | `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`      | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                               |
 | `src/components/LogfileRequestDialog.vue`                              | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                  |
@@ -163,6 +177,102 @@ Die CSS-Dateien werden aus `../theming` importiert, damit die Demo immer den
 aktuellen Stand zeigt. Für eine eigenständige App kopierst du
 `quasar.variables.scss`, `quasarmdv3.css`, `quasarmdv3-schemes.css` und
 `quasarmdv3-schemes.json` nach `src/css/` und passt die Importpfade an.
+
+## Dashboard mit abhängigen Widgets (Dashboard 2)
+
+Im Raster werden die Widgets in einer Schleife über das Layout gerendert
+(`v-for` über `GridItem`). Es gibt daher keine Stelle mehr, an der man ein
+Event des einen Widgets (`@dashboard-info-loaded` am Unternehmen-Widget) mit
+einer Prop des anderen (`:chart-data` am Clients-Widget) verdrahtet. Der
+Datenfluss wandert deshalb aus den Widgets in ein Composable, das die Seite
+bereitstellt und jedes Widget selbst abholt:
+
+```
+Dashboard2Page ── provideDashboardData()   lädt Unternehmen, dann je Unternehmen
+ │                                          Dashboard-Info + Statistik
+ ├─ CompaniesWidget       selectCompany(), reload(), stats
+ ├─ ClientsWidget         info.clients,  dataLoading
+ ├─ EventsWidget          info.events,   dataLoading
+ ├─ RolloutsWidget        info.rollouts
+ └─ ConfigEntriesWidget   info.configEntries
+```
+
+**Seite:** stellt die Daten bereit und rendert die Widgets nach ID, ohne
+Props:
+
+```vue
+<GridItem v-for="item in layout" :key="item.i" v-bind="item">
+  <component :is="WIDGETS[item.i]?.component" />
+</GridItem>
+```
+
+```ts
+const { selectedCompany, reload } = provideDashboardData()
+// ein Layout je Unternehmen
+const { layout, reset, custom } = useSwitchableDashboardLayout(
+  () => (selectedCompany.value ? layoutKey(selectedCompany.value.id) : null),
+  DEFAULT_LAYOUT
+)
+```
+
+**Widget, das die Auswahl ändert** (Unternehmen):
+
+```ts
+const { companies, selectedCompany, stats, selectCompany, reload } =
+  useDashboardData()
+```
+
+```vue
+<q-select
+  :model-value="selectedCompany"
+  :options="companies"
+  option-label="displayName"
+  @update:model-value="selectCompany"
+/>
+```
+
+**Widget, das nur anzeigt** (Clients, Events, …):
+
+```ts
+const { info, dataLoading } = useDashboardData()
+const segments = computed(() => /* aus info.value?.clients */)
+```
+
+**Layout je Unternehmen:** Jedes Unternehmen hat sein eigenes Layout
+(`localStorage`-Schlüssel `md3-demo:dashboard2-layout:<id>`). Beim
+Wechsel des Unternehmens lädt das Raster dessen Layout, ohne gespeichertes
+Layout das Standardlayout. Gespeichert wird erst, wenn das Layout wirklich
+geändert wird; reines Anschauen legt keine Kopie an. „Zurücksetzen“
+löscht das Layout des aktuellen Unternehmens wieder. Solange noch kein
+Unternehmen gewählt ist, zeigt das Raster den Standard und lässt sich nicht
+bearbeiten. In einer echten App gehört das Layout eher auf den Server
+(pro Benutzer und Unternehmen); dafür `load`/`save` in
+`useSwitchableDashboardLayout()` durch API-Aufrufe ersetzen.
+
+**Neues Widget:** Komponente anlegen und in `widgets.ts` eintragen (ID,
+Komponente, Standardplatz). Seite und gespeicherte Layouts übernehmen es
+automatisch; ein gespeichertes Layout behält die alten Plätze, das neue
+Widget kommt an seinen Standardplatz. Braucht es neue Daten, kommt das
+Feld in `DashboardInfo` bzw. ein weiterer Aufruf in `loadCompanyData()`.
+
+Was vorher im Unternehmen-Widget stand, steht jetzt in
+`useDashboardData.ts`:
+
+- Laden der Unternehmen beim Öffnen der Seite (nicht mehr im Widget: das
+  Laden hängt so nicht davon ab, wo oder ob das Widget im Layout steht)
+- Auswahl wiederherstellen (gespeicherte ID, sonst das einzige bzw. erste
+  Unternehmen)
+- Dashboard-Info und Statistik mit `Promise.allSettled`: fällt eine
+  Quelle aus, zeigt die andere trotzdem ihre Daten
+- Request-Zähler: nur die Antwort der zuletzt gewählten Firma kommt an,
+  auch wenn eine ältere später zurückkommt
+- `dataLoading` beginnt mit `true`, damit die Widgets bis zur ersten
+  Antwort einen Spinner zeigen und nicht „Keine Daten vorhanden“
+
+Das Raster selbst (Bearbeiten, Speichern, Zurücksetzen, untereinander auf
+schmalen Bildschirmen) ist dasselbe wie beim ersten Dashboard. Für ein
+Dashboard mit nur einem festen Layout reicht
+`createDashboardLayout('mein-schluessel', standard)`.
 
 ## Spaltenlayout in eigenen Seiten
 

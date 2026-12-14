@@ -9,6 +9,11 @@ const routes = [
         component: () => import('@/pages/DashboardPage.vue')
       },
       {
+        path: 'dashboard2',
+        meta: { title: 'Dashboard 2' },
+        component: () => import('@/pages/Dashboard2Page.vue')
+      },
+      {
         path: 'kassen',
         meta: { title: 'Kassen' },
         component: () => import('@/pages/ClientListPage.vue')
