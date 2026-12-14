@@ -21,18 +21,23 @@
     </component>
   </nav>
 
-  <!-- expanded: M3 navigation drawer with groups -->
-  <q-list v-else padding class="app-drawer-list">
-    <template v-for="entry in navigation" :key="entry.label">
-      <q-expansion-item
+  <!-- expanded: M3 navigation drawer; a group is a section with a label
+       and its children as regular entries below it -->
+  <q-list v-else ref="list" padding class="app-drawer-list">
+    <template v-for="(entry, index) in navigation" :key="entry.label">
+      <section
         v-if="isGroup(entry)"
-        :model-value="open[entry.label] === true"
-        @update:model-value="(v: boolean) => (open[entry.label] = v)"
-        :icon="entry.icon"
-        :label="entry.label"
-        :header-class="{ 'app-drawer-list__group--active': isActive(entry) }"
-        class="app-drawer-list__group"
+        class="app-drawer-list__section"
+        :class="{ 'app-drawer-list__section--first': index === 0 }"
+        :data-group="entry.label"
+        :aria-labelledby="sectionId(entry.label)"
       >
+        <q-item-label
+          :id="sectionId(entry.label)"
+          header
+          class="app-drawer-list__label"
+          >{{ entry.label }}</q-item-label
+        >
         <q-item
           v-for="child in entry.children"
           :key="child.to"
@@ -40,7 +45,6 @@
           :to="child.to"
           exact
           :active="isActive(child)"
-          class="app-drawer-list__child"
         >
           <q-item-section avatar><q-icon :name="child.icon" /></q-item-section>
           <q-item-section>
@@ -50,8 +54,17 @@
             }}</q-item-label>
           </q-item-section>
         </q-item>
-      </q-expansion-item>
-      <q-item v-else clickable :to="entry.to" exact :active="isActive(entry)">
+      </section>
+      <!-- a top-level entry after a group starts a new section (divider),
+           otherwise it would read as part of that group -->
+      <q-item
+        v-else
+        clickable
+        :to="entry.to"
+        exact
+        :active="isActive(entry)"
+        :class="{ 'app-drawer-list__after-group': afterGroup(index) }"
+      >
         <q-item-section avatar><q-icon :name="entry.icon" /></q-item-section>
         <q-item-section>
           <q-item-label>{{ entry.label }}</q-item-label>
@@ -65,7 +78,8 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { isGroup, isLinkActive, navigation } from '@/data/navigation'
@@ -73,7 +87,7 @@ import type { NavEntry } from '@/data/navigation'
 
 const props = defineProps<{
   rail: boolean
-  // group to open when the rail asked for the drawer to expand
+  // group the rail asked for: the drawer scrolls its section into view
   openGroup?: string | null
 }>()
 const emit = defineEmits<{ expand: [group: string] }>()
@@ -85,16 +99,27 @@ const isActive = (entry: NavEntry) =>
     ? entry.children.some(c => isLinkActive(c, route.path))
     : isLinkActive(entry, route.path)
 
-// groups start open when they contain the current page
-const open = reactive<Record<string, boolean>>(
-  Object.fromEntries(
-    navigation.filter(isGroup).map(g => [g.label, isActive(g)])
-  )
-)
+const afterGroup = (index: number) => {
+  const previous = navigation[index - 1]
+  return previous !== undefined && isGroup(previous)
+}
+
+const sectionId = (label: string) =>
+  `nav-group-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+
+// rail → drawer: show the group that was clicked in the rail
+const list = useTemplateRef<ComponentPublicInstance>('list')
 watch(
-  () => props.openGroup,
-  group => {
-    if (group) open[group] = true
+  () => [props.rail, props.openGroup] as const,
+  async ([rail, group]) => {
+    if (rail || !group) return
+    await nextTick()
+    const el: unknown = list.value?.$el
+    if (!(el instanceof HTMLElement)) return
+    const section = [...el.querySelectorAll<HTMLElement>('[data-group]')].find(
+      s => s.dataset.group === group
+    )
+    section?.scrollIntoView({ block: 'nearest' })
   },
   { immediate: true }
 )
@@ -176,11 +201,44 @@ watch(
   font-weight: 700;
 }
 
-.app-drawer-list__group--active {
-  color: var(--md-sys-color-on-surface, var(--q-primary));
-  font-weight: 600;
+// section label (M3 drawer headline): small caps-like label above the
+// group's entries; a divider line separates the sections
+.app-drawer-list__section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid
+    var(--md-sys-color-outline-variant, rgba(128, 128, 128, 0.2));
 }
-.app-drawer-list__child.q-item {
-  padding-left: 32px;
+.q-drawer .app-drawer-list > .q-item.app-drawer-list__after-group {
+  margin-top: 17px;
+  &::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: -12px;
+    right: -12px;
+    border-top: 1px solid
+      var(--md-sys-color-outline-variant, rgba(128, 128, 128, 0.2));
+  }
+}
+.app-drawer-list__section--first {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.app-drawer-list__label.q-item__label--header {
+  padding: 12px 16px 8px 28px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant, inherit);
+}
+// the children are entries of the list like the top-level ones
+.q-drawer .app-drawer-list__section > .q-item {
+  border-radius: var(--md-sys-shape-corner-full, 28px);
+  margin: 0 12px;
+  padding-left: 16px;
 }
 </style>

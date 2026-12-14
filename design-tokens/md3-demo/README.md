@@ -15,7 +15,8 @@ Verwaltungsoberfläche:
   Unternehmen, siehe
   [Dashboard mit abhängigen Widgets](#dashboard-mit-abhängigen-widgets-dashboard-2)
 - **Navigation links:** eingeklappt als M3 Navigation Rail, ausgeklappt als
-  Navigation Drawer mit Gruppen (Menü-Button oben links, wird gespeichert)
+  Navigation Drawer, Gruppen als Abschnitte mit Label statt Untermenü
+  (Menü-Button oben links, wird gespeichert); beide scrollen
 - **Master-Detail:** Kassenliste (1 Spalte) → Detailseite mit Tabs
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück;
   bei ungespeicherten Änderungen fragt ein Dialog vor dem Verlassen
@@ -60,7 +61,7 @@ Verwaltungsoberfläche:
 | ![Dashboard 2](screenshots/dashboard2.png)                    |                                                            |
 | **1 Spalte:** Rollen                                          | **2 Spalten:** Clients                                     |
 | ![1 Spalte](screenshots/layout-1-roles.png)                   | ![2 Spalten](screenshots/layout-2-clients.png)             |
-| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Gruppe Systemverwaltung                    |
+| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Drawer mit Gruppen-Labels                  |
 | ![3 Spalten](screenshots/layout-3-pos-config.png)             | ![Navigation](screenshots/navigation-drawer.png)           |
 | **Master-Detail:** Kassenliste                                | **Detail:** Allgemein                                      |
 | ![Kassenliste](screenshots/master-list.png)                   | ![Detail Allgemein](screenshots/master-detail-general.png) |
@@ -120,7 +121,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/data/navigation.ts`                                               | Menüstruktur (Einträge und Gruppen) für Rail und Drawer                                                                                                                                                   |
 | `src/data/demo.ts`                                                     | erfundene Beispieldaten (Kassen, Ereignisse, Rollen, Konfiguration)                                                                                                                                       |
 | `src/layouts/MainLayout.vue`                                           | Kopfleiste mit Seitentitel, Navigation (Rail / Drawer), Fußzeile                                                                                                                                          |
-| `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer mit Gruppen (ausgeklappt)                                                                                                                                        |
+| `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer (ausgeklappt): Gruppen als Abschnitt mit Label, die Einträge darunter direkt anklickbar; ein Klick auf eine Gruppe in der Rail klappt aus und scrollt zu ihr     |
 | `src/components/AccountMenu.vue`                                       | Avatar in der Kopfleiste mit ausklappendem Benutzermenü (Name, Rolle, Profil, Einstellungen, Logout)                                                                                                      |
 | `src/components/FullHeightPage.vue`                                    | `q-page`, die genau den sichtbaren Bereich zwischen Kopf- und Fußzeile füllt                                                                                                                              |
 | `src/components/PaneSplitter.vue`                                      | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                    |
