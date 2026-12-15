@@ -13,7 +13,7 @@
           round
           icon="arrow_back"
           aria-label="Zurück zur Liste"
-          to="/kassen"
+          :to="listPath"
         />
         <div class="col q-ml-sm" style="min-width: 0">
           <div class="text-title-large ellipsis"
@@ -264,7 +264,7 @@
           >Ungespeicherte Änderungen</span
         >
         <q-space />
-        <q-btn outline color="primary" label="Zurück" to="/kassen" />
+        <q-btn outline color="primary" label="Zurück" :to="listPath" />
         <q-btn
           color="primary"
           label="Speichern"
@@ -280,7 +280,7 @@
           color="primary"
           icon="arrow_back"
           label="Zur Kassenliste"
-          to="/kassen"
+          :to="listPath"
         />
       </div>
     </DetailPane>
@@ -300,6 +300,10 @@ import LogfileRequestDialog from '@/components/LogfileRequestDialog.vue'
 import type { LogfileRequest } from '@/components/LogfileRequestDialog.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
 import { clientListView } from '@/composables/useClientListView'
+import {
+  SERVER_LIST_PATH,
+  serverClientsPage
+} from '@/composables/useServerClients'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import { CLIENT_STATUS, clientHistory, clients, configFiles } from '@/data/demo'
 import type { HistoryEntry } from '@/data/demo'
@@ -309,10 +313,19 @@ const route = useRoute()
 
 const TAG_OPTIONS = ['BAR', 'DEV', 'PILOT', 'SCO', 'TEST']
 
-// prev / next follow the list as sorted and filtered there; a client that
-// the filters hide (opened by link) steps through all clients
+// the page serves both lists: /kassen/:id and /kassen-server/:id
+// (route meta listPath)
+const listPath = computed(() =>
+  typeof route.meta.listPath === 'string' ? route.meta.listPath : '/kassen'
+)
+
+// prev / next follow the list as sorted and filtered there (server list:
+// the loaded page); a client not in it (opened by link) steps through all
 const list = computed(() => {
-  const shown = clientListView.rows.value
+  const shown =
+    listPath.value === SERVER_LIST_PATH
+      ? serverClientsPage.value
+      : clientListView.rows.value
   return shown.some(c => c.id === route.params.id) ? shown : clients
 })
 const index = computed(() =>
@@ -321,7 +334,7 @@ const index = computed(() =>
 const client = computed(() => list.value[index.value])
 const neighbour = (step: number) => {
   const next = list.value[index.value + step]
-  return next ? `/kassen/${next.id}` : ''
+  return next ? `${listPath.value}/${next.id}` : ''
 }
 
 const tab = ref('general')

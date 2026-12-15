@@ -1,7 +1,11 @@
 // Sorting by several columns and Excel-like value filters for a QTable.
 //
-// QTable sorts by one column and has no column filters, so the view does
-// both itself and hands QTable the finished rows; QTable only paginates.
+// QTable sorts by one column and has no column filters. The table view
+// holds the sorting (several levels) and the filters (selected values per
+// column); TableHeaderCell (header-cell slot) and TableViewSummary (chips)
+// operate it. Two flavours:
+//
+// Local data – the view sorts and filters itself, QTable only paginates:
 //
 //   const view = createTableView({
 //     columns,                      // QTableColumn[] (sortable: true = sortable)
@@ -10,10 +14,19 @@
 //   })
 //   <q-table :rows="view.rows.value" :columns="view.columns" …>
 //     <template #header-cell="props">
-//       <TableHeaderCell :props="props" :view="view" />
+//       <TableHeaderCell :cell="props" :view="view" />
 //     </template>
 //   </q-table>
-//   <TableViewSummary :view="view" />   // active sorting / filters as chips
+//
+// Server-side pagination – the view only holds the state; the page sends
+// sortBy / filters with the request and reloads when they change; the
+// filter menu asks the server for a column's values:
+//
+//   const view = createTableViewState({
+//     columns, filterable: [...],
+//     values: (name, filtersOfOtherColumns) => api.columnValues(name, …)
+//   })
+//   watch([view.sortBy, view.filters], () => reloadFromPage1())
 //
 // Create the view outside a component (module level) to keep sorting and
 // filters while the user is on another page (e.g. master → detail).
@@ -32,6 +45,9 @@ export interface SortLevel {
   descending: boolean
 }
 
+// column name → selected display values
+export type ColumnFilters = Record<string, string[]>
+
 export interface FilterValue {
   // display value (what the cell shows); EMPTY for empty cells
   label: string
@@ -41,14 +57,13 @@ export interface FilterValue {
 
 export const EMPTY = '(Leer)'
 
-export interface TableView<T extends Record<string, any>> {
-  // columns for QTable: sorting is done by the view, so QTable's own header
-  // click sorting is switched off
+// what TableHeaderCell and TableViewSummary need
+export interface TableViewState<T extends Record<string, any>> {
+  // columns for QTable: sorting is done by the view (or the server), so
+  // QTable's own header click sorting is switched off
   columns: QTableColumn<T>[]
-  // source rows filtered and sorted
-  rows: ComputedRef<T[]>
   sortBy: Ref<SortLevel[]>
-  filters: Ref<Record<string, string[]>>
+  filters: Ref<ColumnFilters>
   column: (name: string) => QTableColumn<T> | undefined
   isSortable: (name: string) => boolean
   isFilterable: (name: string) => boolean
@@ -59,13 +74,24 @@ export interface TableView<T extends Record<string, any>> {
   setSort: (name: string, descending: boolean | null) => void
   sortLevel: (name: string) => (SortLevel & { index: number }) | undefined
   // values of a column with counts, among the rows the OTHER filters let
-  // through (like Excel), in the column's sort order
-  values: (name: string) => FilterValue[]
-  // null or every value selected removes the filter
+  // through (like Excel), in the column's sort order; a Promise when they
+  // come from a server
+  values: (name: string) => FilterValue[] | Promise<FilterValue[]>
+  // null removes the filter
   setFilter: (name: string, selected: readonly string[] | null) => void
   clearFilters: () => void
   clearSort: () => void
 }
+
+export interface TableView<
+  T extends Record<string, any>
+> extends TableViewState<T> {
+  // source rows filtered and sorted
+  rows: ComputedRef<T[]>
+  values: (name: string) => FilterValue[]
+}
+
+// ---- sorting / filtering of rows (used by the local view and by servers) -
 
 function rawValue<T extends Record<string, any>>(
   col: QTableColumn<T>,
@@ -76,7 +102,7 @@ function rawValue<T extends Record<string, any>>(
     : row[col.field as string]
 }
 
-function displayValue<T extends Record<string, any>>(
+export function displayValue<T extends Record<string, any>>(
   col: QTableColumn<T>,
   row: T
 ): string {
@@ -111,13 +137,91 @@ function compareBy<T extends Record<string, any>>(
   return col.sort ? col.sort(va, vb, a, b) : compareRaw(va, vb)
 }
 
-export function createTableView<T extends Record<string, any>>(options: {
+// rows passing all filters, except the one of column `skip`
+export function filterRows<T extends Record<string, any>>(
+  rows: readonly T[],
+  columns: readonly QTableColumn<T>[],
+  filters: ColumnFilters,
+  skip?: string
+): T[] {
+  const active = Object.entries(filters)
+    .filter(([name]) => name !== skip)
+    .map(([name, selected]) => ({
+      col: columns.find(c => c.name === name),
+      selected: new Set(selected)
+    }))
+  return rows.filter(row =>
+    active.every(
+      ({ col, selected }) => !col || selected.has(displayValue(col, row))
+    )
+  )
+}
+
+export function sortRows<T extends Record<string, any>>(
+  rows: readonly T[],
+  columns: readonly QTableColumn<T>[],
+  sortBy: readonly SortLevel[]
+): T[] {
+  const levels = sortBy
+    .map(level => ({
+      col: columns.find(c => c.name === level.name),
+      dir: level.descending
+    }))
+    .filter(
+      (l): l is { col: QTableColumn<T>; dir: boolean } => l.col !== undefined
+    )
+  // Array.prototype.sort is stable: equal rows keep the source order
+  return [...rows].sort((a, b) => {
+    for (const { col, dir } of levels) {
+      const result = compareBy(col, a, b)
+      if (result !== 0) return dir ? -result : result
+    }
+    return 0
+  })
+}
+
+// distinct display values of a column with counts, in the column's order;
+// `selected` values without rows stay in the list (count 0), so they can
+// be deselected
+export function columnValues<T extends Record<string, any>>(
+  rows: readonly T[],
+  col: QTableColumn<T>,
+  selected: readonly string[] = []
+): FilterValue[] {
+  // one representative row per value, to sort the values like the column
+  const found = new Map<string, { row: T | undefined; count: number }>()
+  for (const row of rows) {
+    const label = displayValue(col, row)
+    const entry = found.get(label)
+    if (entry) entry.count++
+    else found.set(label, { row, count: 1 })
+  }
+  for (const label of selected) {
+    if (!found.has(label)) found.set(label, { row: undefined, count: 0 })
+  }
+  return [...found.entries()]
+    .sort(([la, a], [lb, b]) =>
+      a.row === undefined || b.row === undefined
+        ? collator.compare(la, lb)
+        : compareBy(col, a.row, b.row) || collator.compare(la, lb)
+    )
+    .map(([label, { count }]) => ({ label, count }))
+}
+
+// ---- the view -------------------------------------------------------------
+
+// sorting / filter state without rows (server-side pagination); `values`
+// gets the column and the filters of the other columns
+export function createTableViewState<T extends Record<string, any>>(options: {
   columns: QTableColumn<T>[]
-  rows: () => readonly T[]
   // column names with a filter menu
   filterable?: readonly string[]
   sortBy?: SortLevel[]
-}): TableView<T> {
+  values: (
+    name: string,
+    otherFilters: ColumnFilters
+  ) => FilterValue[] | Promise<FilterValue[]>
+}): TableViewState<T> {
   const byName = new Map(options.columns.map(c => [c.name, c]))
   const sortable = new Set(
     options.columns.filter(c => c.sortable).map(c => c.name)
@@ -125,42 +229,7 @@ export function createTableView<T extends Record<string, any>>(options: {
   const filterable = new Set(options.filterable ?? [])
 
   const sortBy = ref<SortLevel[]>(options.sortBy ?? [])
-  const filters = ref<Record<string, string[]>>({})
-
-  // rows passing all filters, except the one of `skip`
-  function filtered(skip?: string): T[] {
-    const active = Object.entries(filters.value)
-      .filter(([name]) => name !== skip)
-      .map(([name, selected]) => ({
-        col: byName.get(name),
-        selected: new Set(selected)
-      }))
-    return options
-      .rows()
-      .filter(row =>
-        active.every(
-          ({ col, selected }) => !col || selected.has(displayValue(col, row))
-        )
-      )
-  }
-
-  const rows = computed(() => {
-    const list = filtered()
-    const levels = sortBy.value
-      .map(level => ({ col: byName.get(level.name), dir: level.descending }))
-      .filter(
-        (l): l is { col: QTableColumn<T>; dir: boolean } => l.col !== undefined
-      )
-    if (levels.length === 0) return list
-    // Array.prototype.sort is stable: equal rows keep the source order
-    return list.sort((a, b) => {
-      for (const { col, dir } of levels) {
-        const result = compareBy(col, a, b)
-        if (result !== 0) return dir ? -result : result
-      }
-      return 0
-    })
-  })
+  const filters = ref<ColumnFilters>({})
 
   function sortLevel(name: string) {
     const index = sortBy.value.findIndex(l => l.name === name)
@@ -199,47 +268,14 @@ export function createTableView<T extends Record<string, any>>(options: {
         : [{ name, descending: true }]
   }
 
-  function values(name: string): FilterValue[] {
-    const col = byName.get(name)
-    if (!col) return []
-    // one representative row per value, to sort the values like the column
-    const found = new Map<string, { row: T; count: number }>()
-    for (const row of filtered(name)) {
-      const label = displayValue(col, row)
-      const entry = found.get(label)
-      if (entry) entry.count++
-      else found.set(label, { row, count: 1 })
-    }
-    // values selected before stay in the list (with 0 rows), so they can
-    // be deselected
-    for (const label of filters.value[name] ?? []) {
-      if (!found.has(label))
-        found.set(label, { row: undefined as unknown as T, count: 0 })
-    }
-    return [...found.entries()]
-      .sort(([la, a], [lb, b]) =>
-        a.row === undefined || b.row === undefined
-          ? collator.compare(la, lb)
-          : compareBy(col, a.row, b.row) || collator.compare(la, lb)
-      )
-      .map(([label, { count }]) => ({ label, count }))
-  }
-
   function setFilter(name: string, selected: readonly string[] | null) {
     const { [name]: _removed, ...rest } = filters.value
-    const all = values(name)
-    const everything =
-      selected !== null &&
-      all.every(v => v.count === 0 || selected.includes(v.label))
     filters.value =
-      selected === null || everything
-        ? rest
-        : { ...rest, [name]: [...selected] }
+      selected === null ? rest : { ...rest, [name]: [...selected] }
   }
 
   return {
     columns: options.columns.map(c => ({ ...c, sortable: false })),
-    rows,
     sortBy,
     filters,
     column: name => byName.get(name),
@@ -248,7 +284,10 @@ export function createTableView<T extends Record<string, any>>(options: {
     toggleSort,
     setSort,
     sortLevel,
-    values,
+    values: name => {
+      const { [name]: _own, ...others } = filters.value
+      return options.values(name, others)
+    },
     setFilter,
     clearFilters: () => {
       filters.value = {}
@@ -257,4 +296,35 @@ export function createTableView<T extends Record<string, any>>(options: {
       sortBy.value = []
     }
   }
+}
+
+// local data: the view sorts and filters the rows itself
+export function createTableView<T extends Record<string, any>>(options: {
+  columns: QTableColumn<T>[]
+  rows: () => readonly T[]
+  filterable?: readonly string[]
+  sortBy?: SortLevel[]
+}): TableView<T> {
+  const { columns } = options
+  const values = (name: string): FilterValue[] => {
+    const col = columns.find(c => c.name === name)
+    return col
+      ? columnValues(
+          filterRows(options.rows(), columns, state.filters.value, name),
+          col,
+          state.filters.value[name]
+        )
+      : []
+  }
+  const state = createTableViewState<T>({ ...options, values })
+
+  const rows = computed(() =>
+    sortRows(
+      filterRows(options.rows(), columns, state.filters.value),
+      columns,
+      state.sortBy.value
+    )
+  )
+
+  return { ...state, rows, values }
 }

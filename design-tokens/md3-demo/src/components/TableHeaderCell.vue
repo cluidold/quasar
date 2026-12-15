@@ -127,6 +127,7 @@
                   <template #prepend><q-icon name="search" /></template>
                 </q-input>
                 <q-checkbox
+                  v-if="!loading && !loadError"
                   :model-value="allState"
                   toggle-indeterminate
                   label="(Alle auswählen)"
@@ -134,8 +135,31 @@
                   data-filter-all
                   @update:model-value="toggleAll"
                 />
-                <div class="table-filter__values" role="group">
+                <div
+                  class="table-filter__values"
+                  role="group"
+                  :aria-busy="loading"
+                >
+                  <div v-if="loading" class="table-filter__none">
+                    <q-spinner size="20px" class="q-mr-sm" />
+                    Werte werden geladen …
+                  </div>
+                  <div
+                    v-else-if="loadError"
+                    class="table-filter__none text-negative"
+                  >
+                    Werte konnten nicht geladen werden.
+                    <q-btn
+                      flat
+                      dense
+                      no-caps
+                      color="primary"
+                      label="Erneut versuchen"
+                      @click="startDraft"
+                    />
+                  </div>
                   <q-checkbox
+                    v-else
                     v-for="value in visibleValues"
                     :key="value.label"
                     v-model="draft"
@@ -149,7 +173,7 @@
                     <span class="table-filter__count">{{ value.count }}</span>
                   </q-checkbox>
                   <div
-                    v-if="visibleValues.length === 0"
+                    v-if="!loading && !loadError && visibleValues.length === 0"
                     class="table-filter__none"
                   >
                     Keine Treffer
@@ -170,9 +194,9 @@
                   color="primary"
                   label="OK"
                   no-caps
-                  :disable="draft.length === 0"
+                  :disable="loading || loadError || draft.length === 0"
                   data-filter-ok
-                  @click="view.setFilter(name, draft)"
+                  @click="apply"
                 />
               </div>
             </template>
@@ -187,12 +211,12 @@
 import { computed, ref } from 'vue'
 import type { QTableColumn } from 'quasar'
 
-import type { TableView } from '@/composables/useTableView'
+import type { FilterValue, TableViewState } from '@/composables/useTableView'
 
 const props = defineProps<{
   // scope of QTable's header-cell slot
   cell: { col: QTableColumn<T> } & Record<string, unknown>
-  view: TableView<T>
+  view: TableViewState<T>
 }>()
 
 const name = computed(() => props.cell.col.name)
@@ -210,13 +234,41 @@ const sortTitle =
 // the menu works on a draft; OK applies it, Abbrechen / closing drops it
 const search = ref<string | null>('')
 const draft = ref<string[]>([])
-const values = computed(() => props.view.values(name.value))
+// the values come from the view: at once (local data) or from the server
+const values = ref<FilterValue[]>([])
+const loading = ref(false)
+const loadError = ref(false)
+let request = 0
 
-function startDraft() {
+async function startDraft() {
   search.value = ''
-  draft.value =
-    props.view.filters.value[name.value]?.slice() ??
-    values.value.map(v => v.label)
+  loadError.value = false
+  const current = ++request
+  const result = props.view.values(name.value)
+  if (result instanceof Promise) {
+    loading.value = true
+    values.value = []
+  }
+  try {
+    const loaded = await result
+    // a later opening wins over a slow earlier answer
+    if (current !== request) return
+    values.value = loaded
+    draft.value =
+      props.view.filters.value[name.value]?.slice() ?? loaded.map(v => v.label)
+  } catch {
+    if (current === request) loadError.value = true
+  } finally {
+    if (current === request) loading.value = false
+  }
+}
+
+// every value with rows selected = no filter
+function apply() {
+  const everything = values.value.every(
+    v => v.count === 0 || draft.value.includes(v.label)
+  )
+  props.view.setFilter(name.value, everything ? null : draft.value)
 }
 
 const visibleValues = computed(() => {
@@ -340,6 +392,9 @@ function toggleAll() {
   font-variant-numeric: tabular-nums;
 }
 .table-filter__none {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   padding: 12px 8px;
   color: var(--md-sys-color-on-surface-variant, inherit);
 }

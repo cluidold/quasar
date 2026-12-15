@@ -24,6 +24,17 @@ const routes = [
         component: () => import('@/pages/ClientDetailPage.vue')
       },
       {
+        // same list, paged / sorted / filtered by a (dummy) server
+        path: 'kassen-server',
+        meta: { title: 'Kassen (Server)' },
+        component: () => import('@/pages/ClientServerListPage.vue')
+      },
+      {
+        path: 'kassen-server/:id',
+        meta: { title: 'Kassen-Details', listPath: '/kassen-server' },
+        component: () => import('@/pages/ClientDetailPage.vue')
+      },
+      {
         path: 'clients',
         meta: { title: 'Kassen-Monitor' },
         component: () => import('@/pages/ClientsPage.vue')

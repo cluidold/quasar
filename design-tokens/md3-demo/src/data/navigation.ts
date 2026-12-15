@@ -49,6 +49,12 @@ export const navigation: NavEntry[] = [
         caption: 'Master-Detail'
       },
       {
+        label: 'Kassen (Server)',
+        icon: 'cloud_sync',
+        to: '/kassen-server',
+        caption: 'Server-Pagination, Sortierung, Filter'
+      },
+      {
         label: 'Kassen-Monitor',
         icon: 'vertical_split',
         to: '/clients',

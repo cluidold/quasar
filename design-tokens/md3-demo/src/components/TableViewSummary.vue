@@ -50,18 +50,17 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import { computed } from 'vue'
 
-import type { TableView } from '@/composables/useTableView'
+import type { TableViewState } from '@/composables/useTableView'
 
-const props = defineProps<{ view: TableView<T> }>()
+const props = defineProps<{ view: TableViewState<T> }>()
 
 const filterNames = computed(() => Object.keys(props.view.filters.value))
 const label = (name: string) => props.view.column(name)?.label ?? name
 
-// up to two values by name, else "3 von 7"
+// up to two values by name, else "3 Werte"
 function filterText(name: string) {
   const selected = props.view.filters.value[name] ?? []
-  if (selected.length <= 2) return selected.join(', ')
-  return `${selected.length} von ${props.view.values(name).length}`
+  return selected.length <= 2 ? selected.join(', ') : `${selected.length} Werte`
 }
 
 function reset() {

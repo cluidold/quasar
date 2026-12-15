@@ -29,6 +29,11 @@ Verwaltungsoberfläche:
   Filtern). Aktive Sortierung und Filter stehen als Chips über der
   Tabelle; sie bleiben beim Wechsel zur Detailseite erhalten, deren
   vor/zurück der sortierten, gefilterten Liste folgt
+- **Kassen (Server)** (Clients → Kassen (Server)): dieselbe Liste mit
+  server-seitiger Pagination und Ladezustand (Dummy-Backend mit
+  Verzögerung, abbrechbare Requests): Sortierung, Spaltenfilter und Suche
+  gehen mit jedem Request an den Server, das Filtermenü lädt die Werte
+  einer Spalte vom Server; Detailseite `/kassen-server/<id>`
 - **Rollen** (System → Rollen): Stift oder Doppelklick öffnet den Editor
   `/system/rollen/<id>`, „Neue Rolle“ `/system/rollen/neu` – aufgebaut
   wie die Kassen-Details: Kopfzeile (zurück, Name, Löschen, vor/zurück
@@ -72,39 +77,41 @@ Verwaltungsoberfläche:
   [`theme-base.css`](../theming/dist/theme-base.css))
 - **Hell / Dunkel / System**, alles gespeichert im Browser
 
-| Dashboard, Noir Gold hell                                     | Dashboard, dunkel, Navigation ausgeklappt                  |
-| ------------------------------------------------------------- | ---------------------------------------------------------- |
-| ![Dashboard hell](screenshots/dashboard-light.png)            | ![Dashboard dunkel](screenshots/dashboard-dark.png)        |
-| **Layout bearbeiten**                                         | **Eigenes Layout** (nach Verschieben / Größe ändern)       |
-| ![Layout bearbeiten](screenshots/dashboard-edit.png)          | ![Eigenes Layout](screenshots/dashboard-custom.png)        |
-| **Dashboard 2:** Widgets je Unternehmen                       |                                                            |
-| ![Dashboard 2](screenshots/dashboard2.png)                    |                                                            |
-| **1 Spalte:** Rollen                                          | **2 Spalten:** Clients                                     |
-| ![1 Spalte](screenshots/layout-1-roles.png)                   | ![2 Spalten](screenshots/layout-2-clients.png)             |
-| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Drawer mit Gruppen-Labels                  |
-| ![3 Spalten](screenshots/layout-3-pos-config.png)             | ![Navigation](screenshots/navigation-drawer.png)           |
-| **Master-Detail:** Kassenliste                                | **Detail:** Allgemein                                      |
-| ![Kassenliste](screenshots/master-list.png)                   | ![Detail Allgemein](screenshots/master-detail-general.png) |
-| **Detail:** History                                           | **Detail:** ungespeicherte Änderungen                      |
-| ![Detail History](screenshots/master-detail-history.png)      | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)      |
-| **AppDialog:** Bestätigung                                    | **AppDialog:** eigener Inhalt                              |
-| ![Bestätigung](screenshots/app-dialog-confirm.png)            | ![Eigener Inhalt](screenshots/app-dialog-content.png)      |
-| **Logfiles anfordern** (eigene Dialog-Komponente)             | **Rolle bearbeiten** (Editor)                              |
-| ![Logfiles anfordern](screenshots/logfile-request-dialog.png) | ![Rolle bearbeiten](screenshots/role-detail.png)           |
-| **Rolle löschen** (`confirm`, destruktiv)                     |                                                            |
-| ![Rolle löschen](screenshots/role-delete-dialog.png)          |                                                            |
-| **Kassenliste:** nach 2 Spalten sortiert, 2 Filter            | **Kassenliste:** Filtermenü einer Spalte                   |
-| ![Sortiert und gefiltert](screenshots/table-sort-filter.png)  | ![Filtermenü](screenshots/table-filter-menu.png)           |
-| **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                   |
-| ![Allgemein](screenshots/settings-general.png)                | ![Suche](screenshots/settings-search.png)                  |
-| **Einstellungen:** Darstellung                                | **Darstellung:** Alle kompakt                              |
-| ![Einstellungen](screenshots/settings-default.png)            | ![Alle kompakt](screenshots/settings-dense-all.png)        |
-| **Alle kompakt:** Rollen                                      | **Skalierung:** 125 %, Schrift groß                        |
-| ![Rollen kompakt](screenshots/dense-roles.png)                | ![Skalierung 125 %](screenshots/settings-scale.png)        |
-| **Skalierung:** 80 %, Schrift klein                           | **Benutzermenü** (dunkel)                                  |
-| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)        | ![Benutzermenü](screenshots/account-menu.png)              |
-| **Material 2:** 3 Spalten                                     | **Handy**                                                  |
-| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png)     | ![Handy](screenshots/mobile-dashboard.png)                 |
+| Dashboard, Noir Gold hell                                     | Dashboard, dunkel, Navigation ausgeklappt                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Dashboard hell](screenshots/dashboard-light.png)            | ![Dashboard dunkel](screenshots/dashboard-dark.png)         |
+| **Layout bearbeiten**                                         | **Eigenes Layout** (nach Verschieben / Größe ändern)        |
+| ![Layout bearbeiten](screenshots/dashboard-edit.png)          | ![Eigenes Layout](screenshots/dashboard-custom.png)         |
+| **Dashboard 2:** Widgets je Unternehmen                       |                                                             |
+| ![Dashboard 2](screenshots/dashboard2.png)                    |                                                             |
+| **1 Spalte:** Rollen                                          | **2 Spalten:** Clients                                      |
+| ![1 Spalte](screenshots/layout-1-roles.png)                   | ![2 Spalten](screenshots/layout-2-clients.png)              |
+| **3 Spalten:** POS-Konfiguration                              | **Navigation:** Drawer mit Gruppen-Labels                   |
+| ![3 Spalten](screenshots/layout-3-pos-config.png)             | ![Navigation](screenshots/navigation-drawer.png)            |
+| **Master-Detail:** Kassenliste                                | **Detail:** Allgemein                                       |
+| ![Kassenliste](screenshots/master-list.png)                   | ![Detail Allgemein](screenshots/master-detail-general.png)  |
+| **Detail:** History                                           | **Detail:** ungespeicherte Änderungen                       |
+| ![Detail History](screenshots/master-detail-history.png)      | ![Verwerfen?](screenshots/unsaved-changes-dialog.png)       |
+| **AppDialog:** Bestätigung                                    | **AppDialog:** eigener Inhalt                               |
+| ![Bestätigung](screenshots/app-dialog-confirm.png)            | ![Eigener Inhalt](screenshots/app-dialog-content.png)       |
+| **Logfiles anfordern** (eigene Dialog-Komponente)             | **Rolle bearbeiten** (Editor)                               |
+| ![Logfiles anfordern](screenshots/logfile-request-dialog.png) | ![Rolle bearbeiten](screenshots/role-detail.png)            |
+| **Rolle löschen** (`confirm`, destruktiv)                     |                                                             |
+| ![Rolle löschen](screenshots/role-delete-dialog.png)          |                                                             |
+| **Kassenliste:** nach 2 Spalten sortiert, 2 Filter            | **Kassenliste:** Filtermenü einer Spalte                    |
+| ![Sortiert und gefiltert](screenshots/table-sort-filter.png)  | ![Filtermenü](screenshots/table-filter-menu.png)            |
+| **Kassen (Server):** Suche, 2 Sortierebenen, Filter           | **Kassen (Server):** Werte werden vom Server geladen        |
+| ![Server-Liste](screenshots/table-server.png)                 | ![Werte laden](screenshots/table-server-values-loading.png) |
+| **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                    |
+| ![Allgemein](screenshots/settings-general.png)                | ![Suche](screenshots/settings-search.png)                   |
+| **Einstellungen:** Darstellung                                | **Darstellung:** Alle kompakt                               |
+| ![Einstellungen](screenshots/settings-default.png)            | ![Alle kompakt](screenshots/settings-dense-all.png)         |
+| **Alle kompakt:** Rollen                                      | **Skalierung:** 125 %, Schrift groß                         |
+| ![Rollen kompakt](screenshots/dense-roles.png)                | ![Skalierung 125 %](screenshots/settings-scale.png)         |
+| **Skalierung:** 80 %, Schrift klein                           | **Benutzermenü** (dunkel)                                   |
+| ![Skalierung 80 %](screenshots/dashboard-scale-80.png)        | ![Benutzermenü](screenshots/account-menu.png)               |
+| **Material 2:** 3 Spalten                                     | **Handy**                                                   |
+| ![MD2 3 Spalten](screenshots/md2-layout-3-pos-config.png)     | ![Handy](screenshots/mobile-dashboard.png)                  |
 
 | Ocean, Dunkel, Auswahlmenü                                | Forest, Hell                                           |
 | --------------------------------------------------------- | ------------------------------------------------------ |
@@ -165,6 +172,8 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/composables/useTableView.ts`                                           | Sortieren nach mehreren Spalten und Excel-ähnliche Werte-Filter für eine QTable (`createTableView()`)                                                                                                                                     |
 | `src/components/TableHeaderCell.vue`, `src/components/TableViewSummary.vue` | Spaltenkopf mit Sortierung und Filtermenü (Slot `header-cell`) und die Leiste mit den aktiven Sortierungen / Filtern als Chips                                                                                                            |
 | `src/composables/useClientListView.ts`                                      | Spalten, Sortierung und Filter der Kassenliste (bleiben beim Wechsel zur Detailseite erhalten)                                                                                                                                            |
+| `src/data/clientApi.ts`                                                     | Dummy-Backend der Server-Liste: `fetchClientsPaged()` (Seite, Sortierung, Filter, Suche) und `fetchClientColumnValues()` (Werte einer Spalte), mit Verzögerung und `AbortSignal`                                                          |
+| `src/composables/useServerClients.ts`, `src/pages/ClientServerListPage.vue` | Server-Liste wie ein `useClients()` einer App: Pagination mit `rowsNumber`, `@request`, Ladezustand, Abbruch des vorigen Requests, Neuladen ab Seite 1 bei Sortierung / Filter / Suche                                                    |
 | `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`           | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                                                               |
 | `src/components/LogfileRequestDialog.vue`                                   | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                                                  |
 | `src/composables/useRoles.ts`                                               | Rollen für Liste und Detailseite (Kopie der Beispieldaten im Speicher), `saveRole()` und `removeRoles()` (fragt per `AppDialog`, löscht nach Bestätigung)                                                                                 |
@@ -326,6 +335,70 @@ export const view = createTableView<Client>({
 - `view.sortBy` und `view.filters` sind Refs: zum Speichern (z. B. im
   `localStorage`) oder um sie an ein Backend zu schicken, wenn sortiert
   und gefiltert auf dem Server werden soll.
+
+### Mit server-seitiger Pagination
+
+Bei Tabellen mit `@request` und `rowsNumber` sortiert und filtert der
+Server. Statt `createTableView()` hält dann `createTableViewState()` nur
+den Zustand; das Beispiel ist „Kassen (Server)“
+(`useServerClients.ts`, `ClientServerListPage.vue`, Dummy-Server
+`src/data/clientApi.ts`):
+
+```ts
+const view = createTableViewState<ClientResponse>({
+  columns, // sortable: true = sortierbar
+  filterable: ['status', 'store', 'version'],
+  // Werte einer Spalte für das Filtermenü, vom Server (Promise)
+  values: (name, otherFilters) =>
+    api.getClientColumnValues(name, {
+      filters: otherFilters,
+      search: searchQuery.value
+    })
+})
+
+// Sortierung / Filter mit jedem Request mitschicken
+const result = await api.getClientsPaged({
+  page,
+  rowsPerPage,
+  search,
+  sortBy: view.sortBy.value, // [{ name: 'store', descending: false }, …]
+  filters: view.filters.value // { status: ['Warnung', 'Offline'], … }
+})
+
+// andere Sortierung / Filter: zurück auf Seite 1 und neu laden
+watch(
+  [view.sortBy, view.filters],
+  () => {
+    if (pagination.value.page !== 1) pagination.value.page = 1
+    else void loadClientsPaged()
+  },
+  { deep: true }
+)
+```
+
+```vue
+<q-table
+  v-model:pagination="pagination"
+  :rows="entities"
+  :loading="isLoading"
+  :columns="view.columns"
+  @request="onRequest"
+>
+  <template #header-cell="props">
+    <TableHeaderCell :cell="props" :view="view" />
+  </template>
+</q-table>
+```
+
+- `view.columns` schaltet QTables eigene Sortierung ab; `@request` meldet
+  dann nur noch Seite und Zeilen pro Seite. `pagination.sortBy` /
+  `descending` werden nicht mehr gebraucht – zum Speichern des Zustands
+  (z. B. `usePaginationState`) `view.sortBy` und `view.filters` mit
+  ablegen.
+- Das Filtermenü zeigt beim Öffnen „Werte werden geladen …“; nur die
+  zuletzt angefragten Werte werden übernommen.
+- Die Werte einer Spalte sollte der Server unter Berücksichtigung der
+  Suche und der Filter der anderen Spalten liefern (wie Excel).
 
 ## Spaltenlayout in eigenen Seiten
 
