@@ -21,6 +21,14 @@ Verwaltungsoberfläche:
   Allgemein / History, vor/zurück durch die Liste, Speichern / Zurück;
   bei ungespeicherten Änderungen fragt ein Dialog vor dem Verlassen
   („Möchten Sie die ungespeicherten Änderungen wirklich verwerfen?“)
+- **Kassenliste sortieren und filtern** (wie in Excel): Klick auf einen
+  Spaltenkopf sortiert nach dieser Spalte, Umschalt + Klick fügt eine
+  weitere Sortierebene hinzu (Reihenfolge als Zahl am Kopf); das
+  Filter-Symbol öffnet je Spalte ein Menü mit Sortieren, Suche und den
+  Werten zum An- und Abwählen (mit Anzahl, abhängig von den anderen
+  Filtern). Aktive Sortierung und Filter stehen als Chips über der
+  Tabelle; sie bleiben beim Wechsel zur Detailseite erhalten, deren
+  vor/zurück der sortierten, gefilterten Liste folgt
 - **Rollen** (System → Rollen): Stift oder Doppelklick öffnet den Editor
   `/system/rollen/<id>`, „Neue Rolle“ `/system/rollen/neu` – aufgebaut
   wie die Kassen-Details: Kopfzeile (zurück, Name, Löschen, vor/zurück
@@ -85,6 +93,8 @@ Verwaltungsoberfläche:
 | ![Logfiles anfordern](screenshots/logfile-request-dialog.png) | ![Rolle bearbeiten](screenshots/role-detail.png)           |
 | **Rolle löschen** (`confirm`, destruktiv)                     |                                                            |
 | ![Rolle löschen](screenshots/role-delete-dialog.png)          |                                                            |
+| **Kassenliste:** nach 2 Spalten sortiert, 2 Filter            | **Kassenliste:** Filtermenü einer Spalte                   |
+| ![Sortiert und gefiltert](screenshots/table-sort-filter.png)  | ![Filtermenü](screenshots/table-filter-menu.png)           |
 | **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                   |
 | ![Allgemein](screenshots/settings-general.png)                | ![Suche](screenshots/settings-search.png)                  |
 | **Einstellungen:** Darstellung                                | **Darstellung:** Alle kompakt                              |
@@ -122,47 +132,50 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 
 ## Wie das Design eingebunden ist
 
-| Datei                                                                  | Aufgabe                                                                                                                                                                                                                                   |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/css/quasar.variables.scss`                                        | importiert die Brücke `../theming/dist/quasar.variables.scss`: Quasars Sass-Variablen werden zu CSS-Variablen                                                                                                                             |
-| `src/css/app.scss`                                                     | nur App-Stile, **kein** Design-Import (das Design wird zur Laufzeit eingehängt, siehe unten)                                                                                                                                              |
-| `src/css/design-md3.css`                                               | MD3: `quasarmdv3.css` + `quasarmdv3-schemes.css`                                                                                                                                                                                          |
-| `src/css/design-md2.css`                                               | MD2: `theming/dist/schemes.css` + `theme-base.css` + `md2-compat.css`                                                                                                                                                                     |
-| `src/css/md2-compat.css`                                               | bildet die MD3-Hilfsklassen der Demo (`bg-primary-container`, `md3-tonal`, `text-title-large` …) auf MD2 ab                                                                                                                               |
-| `src/composables/useTheme.ts`                                          | Zustand für Design, Schema und Modus: hängt beide Designs als `<style data-design>` ein und schaltet per `media` um, setzt `<html data-design/data-scheme>` und `Dark.set()`, speichert in `localStorage`                                 |
-| `src/boot/theme.ts`                                                    | wendet die gespeicherte Auswahl vor dem ersten Rendern an                                                                                                                                                                                 |
-| `src/components/ThemePicker.vue`                                       | Menü in der Toolbar: Design (Material 2 / 3), Schema mit Farbmustern, Hell / Dunkel / System                                                                                                                                              |
-| `src/data/navigation.ts`                                               | Menüstruktur (Einträge und Gruppen) für Rail und Drawer                                                                                                                                                                                   |
-| `src/data/demo.ts`                                                     | erfundene Beispieldaten (Kassen, Ereignisse, Rollen, Konfiguration)                                                                                                                                                                       |
-| `src/layouts/MainLayout.vue`                                           | Kopfleiste mit Seitentitel, Navigation (Rail / Drawer), Fußzeile                                                                                                                                                                          |
-| `src/components/AppNavigation.vue`                                     | Navigation Rail (eingeklappt) und Drawer (ausgeklappt): Gruppen als Abschnitt mit Label, die Einträge darunter direkt anklickbar; ein Klick auf eine Gruppe in der Rail klappt aus und scrollt zu ihr                                     |
-| `src/components/AccountMenu.vue`                                       | Avatar in der Kopfleiste mit ausklappendem Benutzermenü (Name, Rolle, Profil, Einstellungen, Logout)                                                                                                                                      |
-| `src/components/FullHeightPage.vue`                                    | `q-page`, die genau den sichtbaren Bereich zwischen Kopf- und Fußzeile füllt                                                                                                                                                              |
-| `src/components/PaneSplitter.vue`                                      | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                                                    |
-| `src/components/DetailPane.vue`                                        | eine Spalte: Titel, Aktionen, Toolbar fix, Inhalt scrollt                                                                                                                                                                                 |
-| `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue` | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                                                          |
-| `src/pages/DashboardPage.vue`                                          | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                                                    |
-| `src/components/DashboardWidgetContent.vue`                            | Inhalt jedes Widgets nach ID                                                                                                                                                                                                              |
-| `src/composables/useDashboardLayout.ts`                                | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout; `createDashboardLayout()` für weitere Dashboards, `useSwitchableDashboardLayout()` für ein Layout je Unternehmen                                          |
-| `src/pages/Dashboard2Page.vue`                                         | Dashboard 2: gleiches Raster, Widgets aus `components/dashboard2/widgets.ts`, Daten über `provideDashboardData()`                                                                                                                         |
-| `src/components/dashboard2/*.vue`, `widgets.ts`                        | je Widget eine Komponente; `widgets.ts` ordnet ID → Komponente und Standardplatz zu, `layoutKey()` ist der Speicherschlüssel je Unternehmen                                                                                               |
-| `src/composables/useDashboardData.ts`                                  | Unternehmensauswahl und die Daten des Unternehmens (laden, veraltete Antworten verwerfen, Fehler je Quelle), per `provide`/`inject` für alle Widgets                                                                                      |
-| `src/data/dashboardApi.ts`                                             | erfundene API für Dashboard 2 (Unternehmen, Statistik, Dashboard-Info) mit Verzögerung; zwei Testfirmen zeigen leere Daten und einen Fehler                                                                                               |
-| `src/composables/useScale.ts`, `src/boot/scale.ts`                     | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                                                             |
-| `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`          | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                                                        |
-| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`        | Sprache (Quasar-Sprachpaket, `<html lang>`), Startseite (beim App-Start per `router.beforeEach`) und Navigationsstil (`sections` / `submenus`)                                                                                            |
-| `src/composables/useSearchSettings.ts`                                 | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                                                          |
-| `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`      | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                                                               |
-| `src/components/LogfileRequestDialog.vue`                              | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                                                  |
-| `src/composables/useRoles.ts`                                          | Rollen für Liste und Detailseite (Kopie der Beispieldaten im Speicher), `saveRole()` und `removeRoles()` (fragt per `AppDialog`, löscht nach Bestätigung)                                                                                 |
-| `src/pages/RoleDetailPage.vue`                                         | Editor einer Rolle (`/system/rollen/<id>`, neu: `/system/rollen/neu`) wie die Kassen-Details: Kopfzeile mit Löschen und vor/zurück, Felder zweispaltig mit Prüfung, Fußzeile Abbrechen / OK unten, Abfrage bei ungespeicherten Änderungen |
-| `src/composables/useUnsavedChanges.ts`                                 | fragt vor dem Verwerfen ungespeicherter Änderungen: Dialog beim Verlassen der Seite und beim Wechsel des Datensatzes, Browser-Warnung beim Schließen des Tabs                                                                             |
-| `src/pages/RolesPage.vue`                                              | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                                                |
-| `src/pages/ClientsPage.vue`                                            | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                                                             |
-| `src/pages/PosConfigPage.vue`                                          | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                                                 |
-| `src/pages/IndexPage.vue`                                              | (Design → Komponenten) Komponenten im M3-Stil: Buttons, Felder, Auswahl, Karten, Chips, Tabs, Liste, Dialog, Snackbar, Menü, Tooltip                                                                                                      |
-| `src/pages/ColorsPage.vue`                                             | alle Farbrollen des aktiven Designs mit den aktuellen Werten und die Typografie-Rollen                                                                                                                                                    |
-| `quasar.config.js`                                                     | Boot-Datei `theme`, `dark: 'auto'`, Plugins Dialog und Notify                                                                                                                                                                             |
+| Datei                                                                       | Aufgabe                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/css/quasar.variables.scss`                                             | importiert die Brücke `../theming/dist/quasar.variables.scss`: Quasars Sass-Variablen werden zu CSS-Variablen                                                                                                                             |
+| `src/css/app.scss`                                                          | nur App-Stile, **kein** Design-Import (das Design wird zur Laufzeit eingehängt, siehe unten)                                                                                                                                              |
+| `src/css/design-md3.css`                                                    | MD3: `quasarmdv3.css` + `quasarmdv3-schemes.css`                                                                                                                                                                                          |
+| `src/css/design-md2.css`                                                    | MD2: `theming/dist/schemes.css` + `theme-base.css` + `md2-compat.css`                                                                                                                                                                     |
+| `src/css/md2-compat.css`                                                    | bildet die MD3-Hilfsklassen der Demo (`bg-primary-container`, `md3-tonal`, `text-title-large` …) auf MD2 ab                                                                                                                               |
+| `src/composables/useTheme.ts`                                               | Zustand für Design, Schema und Modus: hängt beide Designs als `<style data-design>` ein und schaltet per `media` um, setzt `<html data-design/data-scheme>` und `Dark.set()`, speichert in `localStorage`                                 |
+| `src/boot/theme.ts`                                                         | wendet die gespeicherte Auswahl vor dem ersten Rendern an                                                                                                                                                                                 |
+| `src/components/ThemePicker.vue`                                            | Menü in der Toolbar: Design (Material 2 / 3), Schema mit Farbmustern, Hell / Dunkel / System                                                                                                                                              |
+| `src/data/navigation.ts`                                                    | Menüstruktur (Einträge und Gruppen) für Rail und Drawer                                                                                                                                                                                   |
+| `src/data/demo.ts`                                                          | erfundene Beispieldaten (Kassen, Ereignisse, Rollen, Konfiguration)                                                                                                                                                                       |
+| `src/layouts/MainLayout.vue`                                                | Kopfleiste mit Seitentitel, Navigation (Rail / Drawer), Fußzeile                                                                                                                                                                          |
+| `src/components/AppNavigation.vue`                                          | Navigation Rail (eingeklappt) und Drawer (ausgeklappt): Gruppen als Abschnitt mit Label, die Einträge darunter direkt anklickbar; ein Klick auf eine Gruppe in der Rail klappt aus und scrollt zu ihr                                     |
+| `src/components/AccountMenu.vue`                                            | Avatar in der Kopfleiste mit ausklappendem Benutzermenü (Name, Rolle, Profil, Einstellungen, Logout)                                                                                                                                      |
+| `src/components/FullHeightPage.vue`                                         | `q-page`, die genau den sichtbaren Bereich zwischen Kopf- und Fußzeile füllt                                                                                                                                                              |
+| `src/components/PaneSplitter.vue`                                           | `q-splitter` mit M3-Ziehgriff, merkt sich die Position                                                                                                                                                                                    |
+| `src/components/DetailPane.vue`                                             | eine Spalte: Titel, Aktionen, Toolbar fix, Inhalt scrollt                                                                                                                                                                                 |
+| `src/components/DashboardWidget.vue`, `DonutChart.vue`, `BarChart.vue`      | Widget-Karte und Diagramme (SVG, ohne Chart-Bibliothek, mit Tooltip und Legende)                                                                                                                                                          |
+| `src/pages/DashboardPage.vue`                                               | Dashboard: Raster mit 12 Spalten ([`grid-layout-plus`](https://github.com/qmhc/grid-layout-plus)), Bearbeiten-Modus; unter 1024 px untereinander in Layout-Reihenfolge                                                                    |
+| `src/components/DashboardWidgetContent.vue`                                 | Inhalt jedes Widgets nach ID                                                                                                                                                                                                              |
+| `src/composables/useDashboardLayout.ts`                                     | Positionen und Größen der Widgets, Speichern in `localStorage`, Standardlayout; `createDashboardLayout()` für weitere Dashboards, `useSwitchableDashboardLayout()` für ein Layout je Unternehmen                                          |
+| `src/pages/Dashboard2Page.vue`                                              | Dashboard 2: gleiches Raster, Widgets aus `components/dashboard2/widgets.ts`, Daten über `provideDashboardData()`                                                                                                                         |
+| `src/components/dashboard2/*.vue`, `widgets.ts`                             | je Widget eine Komponente; `widgets.ts` ordnet ID → Komponente und Standardplatz zu, `layoutKey()` ist der Speicherschlüssel je Unternehmen                                                                                               |
+| `src/composables/useDashboardData.ts`                                       | Unternehmensauswahl und die Daten des Unternehmens (laden, veraltete Antworten verwerfen, Fehler je Quelle), per `provide`/`inject` für alle Widgets                                                                                      |
+| `src/data/dashboardApi.ts`                                                  | erfundene API für Dashboard 2 (Unternehmen, Statistik, Dashboard-Info) mit Verzögerung; zwei Testfirmen zeigen leere Daten und einen Fehler                                                                                               |
+| `src/composables/useScale.ts`, `src/boot/scale.ts`                          | Seitenskalierung (`zoom`) und Schriftgröße, gespeichert in `localStorage`; `viewportHeight` / `minHeightPage` für Seitenhöhen                                                                                                             |
+| `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`               | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                                                        |
+| `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`             | Sprache (Quasar-Sprachpaket, `<html lang>`), Startseite (beim App-Start per `router.beforeEach`) und Navigationsstil (`sections` / `submenus`)                                                                                            |
+| `src/composables/useSearchSettings.ts`                                      | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                                                          |
+| `src/composables/useTableView.ts`                                           | Sortieren nach mehreren Spalten und Excel-ähnliche Werte-Filter für eine QTable (`createTableView()`)                                                                                                                                     |
+| `src/components/TableHeaderCell.vue`, `src/components/TableViewSummary.vue` | Spaltenkopf mit Sortierung und Filtermenü (Slot `header-cell`) und die Leiste mit den aktiven Sortierungen / Filtern als Chips                                                                                                            |
+| `src/composables/useClientListView.ts`                                      | Spalten, Sortierung und Filter der Kassenliste (bleiben beim Wechsel zur Detailseite erhalten)                                                                                                                                            |
+| `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`           | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                                                               |
+| `src/components/LogfileRequestDialog.vue`                                   | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                                                  |
+| `src/composables/useRoles.ts`                                               | Rollen für Liste und Detailseite (Kopie der Beispieldaten im Speicher), `saveRole()` und `removeRoles()` (fragt per `AppDialog`, löscht nach Bestätigung)                                                                                 |
+| `src/pages/RoleDetailPage.vue`                                              | Editor einer Rolle (`/system/rollen/<id>`, neu: `/system/rollen/neu`) wie die Kassen-Details: Kopfzeile mit Löschen und vor/zurück, Felder zweispaltig mit Prüfung, Fußzeile Abbrechen / OK unten, Abfrage bei ungespeicherten Änderungen |
+| `src/composables/useUnsavedChanges.ts`                                      | fragt vor dem Verwerfen ungespeicherter Änderungen: Dialog beim Verlassen der Seite und beim Wechsel des Datensatzes, Browser-Warnung beim Schließen des Tabs                                                                             |
+| `src/pages/RolesPage.vue`                                                   | 1 Spalte: Tabelle füllt die Seite, nur der Tabellenkörper scrollt, Kopfzeile bleibt stehen                                                                                                                                                |
+| `src/pages/ClientsPage.vue`                                                 | 2 Spalten: Liste mit Suche und Filter-Chips, Details mit Tabs                                                                                                                                                                             |
+| `src/pages/PosConfigPage.vue`                                               | 3 Spalten: zwei Bäume und eine Wertetabelle, zwei verschachtelte Splitter                                                                                                                                                                 |
+| `src/pages/IndexPage.vue`                                                   | (Design → Komponenten) Komponenten im M3-Stil: Buttons, Felder, Auswahl, Karten, Chips, Tabs, Liste, Dialog, Snackbar, Menü, Tooltip                                                                                                      |
+| `src/pages/ColorsPage.vue`                                                  | alle Farbrollen des aktiven Designs mit den aktuellen Werten und die Typografie-Rollen                                                                                                                                                    |
+| `quasar.config.js`                                                          | Boot-Datei `theme`, `dark: 'auto'`, Plugins Dialog und Notify                                                                                                                                                                             |
 
 Beide Designs werden mit `?inline` als CSS-Text gebündelt und nach Quasars CSS
 als `<style>` eingefügt; nur das gewählte ist aktiv (`media="all"`, das andere
@@ -279,6 +292,40 @@ Das Raster selbst (Bearbeiten, Speichern, Zurücksetzen, untereinander auf
 schmalen Bildschirmen) ist dasselbe wie beim ersten Dashboard. Für ein
 Dashboard mit nur einem festen Layout reicht
 `createDashboardLayout('mein-schluessel', standard)`.
+
+## Sortieren und Filtern in eigenen Tabellen
+
+QTable sortiert nur nach einer Spalte und kennt keine Spaltenfilter.
+`createTableView()` (`src/composables/useTableView.ts`) übernimmt beides
+und gibt QTable die fertigen Zeilen; QTable blättert nur noch.
+
+```ts
+// außerhalb der Komponente: Sortierung und Filter bleiben beim
+// Seitenwechsel erhalten
+export const view = createTableView<Client>({
+  columns, // sortable: true = sortierbar; format / sort werden genutzt
+  rows: () => clients,
+  filterable: ['status', 'store', 'version']
+})
+```
+
+```vue
+<TableViewSummary :view="view" />
+<q-table :rows="view.rows.value" :columns="view.columns" row-key="id">
+  <template #header-cell="props">
+    <TableHeaderCell :cell="props" :view="view" />
+  </template>
+</q-table>
+```
+
+- Filterwerte sind die angezeigten Werte (nach `format`), leere Zellen
+  erscheinen als „(Leer)“.
+- Sortiert wird nach dem Rohwert: Zahlen numerisch, Texte natürlich
+  („Kasse 2“ vor „Kasse 10“), mit eigener `sort`-Funktion der Spalte, wenn
+  vorhanden (z. B. Status in der Reihenfolge Online, Warnung, Offline).
+- `view.sortBy` und `view.filters` sind Refs: zum Speichern (z. B. im
+  `localStorage`) oder um sie an ein Backend zu schicken, wenn sortiert
+  und gefiltert auf dem Server werden soll.
 
 ## Spaltenlayout in eigenen Seiten
 

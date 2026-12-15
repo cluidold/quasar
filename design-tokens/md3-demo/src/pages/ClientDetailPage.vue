@@ -29,7 +29,7 @@
           class="gt-xs"
         />
         <span class="text-body-small text-on-surface-variant q-mx-sm gt-xs">
-          {{ index + 1 }} / {{ clients.length }}
+          {{ index + 1 }} / {{ list.length }}
         </span>
         <q-btn
           flat
@@ -44,7 +44,7 @@
           round
           icon="chevron_right"
           aria-label="Nächste Kasse"
-          :disable="index === clients.length - 1"
+          :disable="index === list.length - 1"
           :to="neighbour(1)"
         />
       </div>
@@ -299,6 +299,7 @@ import FullHeightPage from '@/components/FullHeightPage.vue'
 import LogfileRequestDialog from '@/components/LogfileRequestDialog.vue'
 import type { LogfileRequest } from '@/components/LogfileRequestDialog.vue'
 import PaneSplitter from '@/components/PaneSplitter.vue'
+import { clientListView } from '@/composables/useClientListView'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import { CLIENT_STATUS, clientHistory, clients, configFiles } from '@/data/demo'
 import type { HistoryEntry } from '@/data/demo'
@@ -308,10 +309,18 @@ const route = useRoute()
 
 const TAG_OPTIONS = ['BAR', 'DEV', 'PILOT', 'SCO', 'TEST']
 
-const index = computed(() => clients.findIndex(c => c.id === route.params.id))
-const client = computed(() => clients[index.value])
+// prev / next follow the list as sorted and filtered there; a client that
+// the filters hide (opened by link) steps through all clients
+const list = computed(() => {
+  const shown = clientListView.rows.value
+  return shown.some(c => c.id === route.params.id) ? shown : clients
+})
+const index = computed(() =>
+  list.value.findIndex(c => c.id === route.params.id)
+)
+const client = computed(() => list.value[index.value])
 const neighbour = (step: number) => {
-  const next = clients[index.value + step]
+  const next = list.value[index.value + step]
   return next ? `/kassen/${next.id}` : ''
 }
 
