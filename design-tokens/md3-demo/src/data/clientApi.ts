@@ -9,11 +9,24 @@
 //       &sortBy=store,-receiptsToday            (- = descending)
 //       &filter[status]=Warnung&filter[status]=Offline
 //   GET /clients/columns/version/values?filter[status]=Offline&search=wien
+//
+// Grouped (groupBy=store,status&collapsed=all|none&toggled=<keys>), the
+// server returns a page of a flat list: group headers (with count and
+// sums over ALL matching clients) and the clients of expanded groups. A
+// page that starts inside a group repeats its headers (`continued`).
 
-import { columnValues, filterRows, sortRows } from '@/composables/useTableView'
+import {
+  columnValues,
+  filterRows,
+  groupRows,
+  groupedSortOrder,
+  isGroupRow,
+  sortRows
+} from '@/composables/useTableView'
 import type {
   ColumnFilters,
   FilterValue,
+  GroupHeader,
   SortLevel
 } from '@/composables/useTableView'
 import { clientColumns } from '@/composables/useClientListView'
@@ -27,13 +40,24 @@ export interface ClientPageRequest {
   sortBy: SortLevel[]
   filters: ColumnFilters
   search: string
+  // grouping columns, outermost first ([] = not grouped)
+  groupBy: string[]
+  // collapsed groups: all (or none) except the toggled keys
+  collapsed: { all: boolean; toggled: string[] }
 }
 
 export interface PagedResult<T> {
   rows: T[]
-  // all rows matching search and filters (QTable: pagination.rowsNumber)
+  // all rows of the list (QTable: pagination.rowsNumber) – grouped:
+  // group headers + visible clients
   total: number
+  // clients matching search and filters
+  clients: number
+  // top-level groups (0 = not grouped)
+  groups: number
 }
+
+export type ClientListRow = Client | GroupHeader
 
 // 300–900 ms; rejects with an AbortError when the signal aborts
 function networkDelay(signal?: AbortSignal): Promise<void> {
@@ -68,7 +92,7 @@ function matches(client: Client, search: string) {
 export async function fetchClientsPaged(
   request: ClientPageRequest,
   signal?: AbortSignal
-): Promise<PagedResult<Client>> {
+): Promise<PagedResult<ClientListRow>> {
   await networkDelay(signal)
   const found = sortRows(
     filterRows(
@@ -77,15 +101,46 @@ export async function fetchClientsPaged(
       request.filters
     ),
     clientColumns,
-    request.sortBy
+    groupedSortOrder(request.groupBy, request.sortBy)
   )
+  const { all, toggled } = request.collapsed
+  const list: ClientListRow[] = request.groupBy.length
+    ? groupRows(found, clientColumns, request.groupBy, {
+        isCollapsed: key => all !== toggled.includes(key),
+        sums: ['receiptsToday']
+      }).map(row => {
+        if (!isGroupRow(row)) return row
+        // the client gets the header only, not the group's rows
+        const { rows: _rows, ...header } = row
+        return header
+      })
+    : found
   const start = (request.page - 1) * request.rowsPerPage
+  let rows =
+    request.rowsPerPage === 0
+      ? list
+      : list.slice(start, start + request.rowsPerPage)
+
+  // page starts inside a group: repeat the headers of its groups
+  const first = rows[0]
+  if (request.rowsPerPage !== 0 && start > 0 && first !== undefined) {
+    const parents: GroupHeader[] = []
+    let level = isGroupRow(first) ? first.level : request.groupBy.length
+    for (let i = start - 1; i >= 0 && level > 0; i--) {
+      const row = list[i]
+      if (row !== undefined && isGroupRow(row) && row.level < level) {
+        parents.unshift({ ...row, continued: true })
+        level = row.level
+      }
+    }
+    rows = [...parents, ...rows]
+  }
+
   return {
-    rows:
-      request.rowsPerPage === 0
-        ? found
-        : found.slice(start, start + request.rowsPerPage),
-    total: found.length
+    rows,
+    total: list.length,
+    clients: found.length,
+    groups: list.filter(r => isGroupRow(r) && r.level === 0).length
   }
 }
 

@@ -28,9 +28,11 @@
 //   })
 //   watch([view.sortBy, view.filters], () => reloadFromPage1())
 //
-// Grouping (local view only): `groupable` names the columns to group by;
+// Grouping: `groupable` names the columns to group by. Locally
 // `view.grouping.group(rows)` turns the (sorted) rows into a flat list of
-// group rows and data rows for a `#body` slot – see ClientListPage.vue:
+// group rows and data rows for a `#body` slot (ClientListPage.vue); a
+// server gets groupBy and the collapsed groups and returns such a list
+// page by page (groupRows(), clientApi.ts, ClientServerListPage.vue):
 //
 //   const view = createTableView({ …, groupable: ['status', 'store'] })
 //   view.grouping.groupBy.value = ['store', 'status']   // Filiale › Status
@@ -88,14 +90,14 @@ export interface TableViewState<T extends Record<string, any>> {
   setFilter: (name: string, selected: readonly string[] | null) => void
   clearFilters: () => void
   clearSort: () => void
-  // only views that can group (local data)
-  grouping?: TableGrouping<T>
+  // grouping columns and collapsed groups
+  grouping: TableGrouping<T>
 }
 
 // ---- grouping ---------------------------------------------------------------
 
 // header row of a group in the flat list QTable shows
-export interface GroupRow<T> {
+export interface GroupHeader {
   __group: true
   // unique path, e.g. "store=Filiale Graz/status=Online/"
   key: string
@@ -104,14 +106,26 @@ export interface GroupRow<T> {
   column: string
   // display value of the group (what the cells show)
   label: string
-  // all rows of the group, including those of its sub-groups
+  // data rows in the group (including its sub-groups)
+  count: number
+  // totals of the summed columns (`groupSums`), by column name
+  sums: Record<string, number>
+  // server pagination: header repeated at the top of a page, the group
+  // started on an earlier page
+  continued?: boolean
+}
+
+// local grouping: the header also carries the group's rows
+export interface GroupRow<T> extends GroupHeader {
   rows: T[]
 }
 
 export type GroupedRow<T> = T | GroupRow<T>
 
-export function isGroupRow<T>(row: GroupedRow<T>): row is GroupRow<T> {
-  return (row as Partial<GroupRow<T>>).__group === true
+export function isGroupRow<R extends object>(
+  row: R
+): row is Extract<R, GroupHeader> {
+  return (row as Partial<GroupHeader>).__group === true
 }
 
 export interface TableGrouping<T extends Record<string, any>> {
@@ -120,13 +134,17 @@ export interface TableGrouping<T extends Record<string, any>> {
   isGroupable: (name: string) => boolean
   // adds the column as innermost level, or removes it
   toggleGroupBy: (name: string) => void
-  // keys of collapsed groups
-  collapsed: Ref<string[]>
+  // collapsed groups: all expanded (or with allCollapsed all collapsed)
+  // except the `toggled` ones – "collapse all" needs no list of all
+  // groups, which a server-paged table does not have
+  allCollapsed: Ref<boolean>
+  toggled: Ref<string[]>
   isCollapsed: (key: string) => boolean
   toggleCollapsed: (key: string) => void
   expandAll: () => void
-  collapseAll: (rows: readonly T[]) => void
-  // rows (in view order) → group rows + data rows, collapsed groups hidden
+  collapseAll: () => void
+  // local rows (in view order) → group rows + data rows, collapsed
+  // groups hidden
   group: (rows: readonly T[]) => GroupedRow<T>[]
 }
 
@@ -136,7 +154,6 @@ export interface TableView<
   // source rows filtered and sorted (grouping columns first)
   rows: ComputedRef<T[]>
   values: (name: string) => FilterValue[]
-  grouping: TableGrouping<T>
 }
 
 // ---- sorting / filtering of rows (used by the local view and by servers) -
@@ -265,6 +282,10 @@ export function createTableViewState<T extends Record<string, any>>(options: {
   // column names with a filter menu
   filterable?: readonly string[]
   sortBy?: SortLevel[]
+  // column names to group by, and numeric columns totalled per group
+  // (local grouping; with a server, the server totals)
+  groupable?: readonly string[]
+  groupSums?: readonly string[]
   values: (
     name: string,
     otherFilters: ColumnFilters
@@ -342,60 +363,107 @@ export function createTableViewState<T extends Record<string, any>>(options: {
     },
     clearSort: () => {
       sortBy.value = []
-    }
+    },
+    grouping: createGrouping(
+      options.columns,
+      options.groupable ?? [],
+      options.groupSums ?? []
+    )
   }
 }
 
-function createGrouping<T extends Record<string, any>>(
-  columns: readonly QTableColumn<T>[],
-  groupable: readonly string[]
-): TableGrouping<T> {
-  const allowed = new Set(groupable)
-  const groupBy = ref<string[]>([])
-  const collapsed = ref<string[]>([])
+// rows sorted by the grouping columns first (in their sort direction, if
+// sorted), then by the other sort levels – consecutive rows of a group
+export function groupedSortOrder(
+  groupBy: readonly string[],
+  sortBy: readonly SortLevel[]
+): SortLevel[] {
+  return [
+    ...groupBy.map(name => ({
+      name,
+      descending: sortBy.find(l => l.name === name)?.descending ?? false
+    })),
+    ...sortBy.filter(l => !groupBy.includes(l.name))
+  ]
+}
 
-  // consecutive rows with the same display value form a group, so the
-  // rows must be sorted by the grouping columns first
-  function build(
-    rows: readonly T[],
-    level: number,
-    prefix: string,
-    out: GroupedRow<T>[],
-    skip: ReadonlySet<string>
-  ) {
-    const name = groupBy.value[level]
-    const col = columns.find(c => c.name === name)
+// sorted rows (groupedSortOrder) → flat list of group headers and data
+// rows; rows of collapsed groups are left out (their header stays)
+export function groupRows<T extends Record<string, any>>(
+  rows: readonly T[],
+  columns: readonly QTableColumn<T>[],
+  groupBy: readonly string[],
+  options: {
+    isCollapsed?: (key: string) => boolean
+    // numeric columns to total per group
+    sums?: readonly string[]
+  } = {}
+): GroupedRow<T>[] {
+  const out: GroupedRow<T>[] = []
+  const sumCols = (options.sums ?? [])
+    .map(name => columns.find(c => c.name === name))
+    .filter((c): c is QTableColumn<T> => c !== undefined)
+
+  function build(list: readonly T[], level: number, prefix: string) {
+    const col = columns.find(c => c.name === groupBy[level])
     if (!col) {
-      out.push(...rows)
+      out.push(...list)
       return
     }
     let start = 0
-    while (start < rows.length) {
-      const label = displayValue(col, rows[start] as T)
+    while (start < list.length) {
+      const label = displayValue(col, list[start] as T)
       let end = start + 1
-      while (end < rows.length && displayValue(col, rows[end] as T) === label) {
+      while (end < list.length && displayValue(col, list[end] as T) === label) {
         end++
       }
-      const slice = rows.slice(start, end)
+      const slice = list.slice(start, end)
       const key = `${prefix}${col.name}=${label}/`
+      const sums: Record<string, number> = {}
+      for (const c of sumCols) {
+        sums[c.name] = slice.reduce((sum, row) => {
+          const value = rawValue(c, row)
+          return typeof value === 'number' ? sum + value : sum
+        }, 0)
+      }
       out.push({
         __group: true,
         key,
         level,
         column: col.name,
         label,
+        count: slice.length,
+        sums,
         rows: slice
       })
-      if (!skip.has(key)) build(slice, level + 1, key, out, skip)
+      if (options.isCollapsed?.(key) !== true) build(slice, level + 1, key)
       start = end
     }
   }
 
-  const group = (rows: readonly T[]) => {
-    const out: GroupedRow<T>[] = []
-    build(rows, 0, '', out, new Set(collapsed.value))
-    return out
+  build(rows, 0, '')
+  return out
+}
+
+function createGrouping<T extends Record<string, any>>(
+  columns: readonly QTableColumn<T>[],
+  groupable: readonly string[],
+  sums: readonly string[]
+): TableGrouping<T> {
+  const allowed = new Set(groupable)
+  const groupBy = ref<string[]>([])
+  const allCollapsed = ref(false)
+  const toggled = ref<string[]>([])
+
+  const expandAll = () => {
+    allCollapsed.value = false
+    toggled.value = []
   }
+  // a new grouping starts expanded
+  watch(groupBy, expandAll)
+
+  const isCollapsed = (key: string) =>
+    allCollapsed.value !== toggled.value.includes(key)
 
   return {
     groupBy,
@@ -405,22 +473,21 @@ function createGrouping<T extends Record<string, any>>(
         ? groupBy.value.filter(n => n !== name)
         : [...groupBy.value, name]
     },
-    collapsed,
-    isCollapsed: key => collapsed.value.includes(key),
+    allCollapsed,
+    toggled,
+    isCollapsed,
     toggleCollapsed: key => {
-      collapsed.value = collapsed.value.includes(key)
-        ? collapsed.value.filter(k => k !== key)
-        : [...collapsed.value, key]
+      toggled.value = toggled.value.includes(key)
+        ? toggled.value.filter(k => k !== key)
+        : [...toggled.value, key]
     },
-    expandAll: () => {
-      collapsed.value = []
+    expandAll,
+    collapseAll: () => {
+      allCollapsed.value = true
+      toggled.value = []
     },
-    collapseAll: rows => {
-      const out: GroupedRow<T>[] = []
-      build(rows, 0, '', out, new Set())
-      collapsed.value = out.filter(isGroupRow).map(g => g.key)
-    },
-    group
+    group: rows =>
+      groupRows(rows, columns, groupBy.value, { isCollapsed, sums })
   }
 }
 
@@ -429,8 +496,9 @@ export function createTableView<T extends Record<string, any>>(options: {
   columns: QTableColumn<T>[]
   rows: () => readonly T[]
   filterable?: readonly string[]
-  // column names to group by
+  // column names to group by, and numeric columns totalled per group
   groupable?: readonly string[]
+  groupSums?: readonly string[]
   sortBy?: SortLevel[]
 }): TableView<T> {
   const { columns } = options
@@ -445,31 +513,14 @@ export function createTableView<T extends Record<string, any>>(options: {
       : []
   }
   const state = createTableViewState<T>({ ...options, values })
-  const grouping = createGrouping(columns, options.groupable ?? [])
-
-  // a new grouping starts expanded
-  watch(grouping.groupBy, () => grouping.expandAll())
-
-  // grouping columns sort first (in their sort direction, if sorted),
-  // then the other sort levels
-  const order = computed<SortLevel[]>(() => {
-    const groupBy = grouping.groupBy.value
-    return [
-      ...groupBy.map(name => ({
-        name,
-        descending: state.sortLevel(name)?.descending ?? false
-      })),
-      ...state.sortBy.value.filter(l => !groupBy.includes(l.name))
-    ]
-  })
 
   const rows = computed(() =>
     sortRows(
       filterRows(options.rows(), columns, state.filters.value),
       columns,
-      order.value
+      groupedSortOrder(state.grouping.groupBy.value, state.sortBy.value)
     )
   )
 
-  return { ...state, rows, values, grouping }
+  return { ...state, rows, values }
 }

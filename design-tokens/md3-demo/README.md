@@ -37,7 +37,10 @@ Verwaltungsoberfläche:
   server-seitiger Pagination und Ladezustand (Dummy-Backend mit
   Verzögerung, abbrechbare Requests): Sortierung, Spaltenfilter und Suche
   gehen mit jedem Request an den Server, das Filtermenü lädt die Werte
-  einer Spalte vom Server; Detailseite `/kassen-server/<id>`
+  einer Spalte vom Server; gruppieren wie in der Kassenliste, nur gruppiert
+  der Server (Gruppen mit Anzahl / Σ über alle Treffer, eine Seite, die in
+  einer Gruppe beginnt, wiederholt deren Kopf als „Fortsetzung“);
+  Detailseite `/kassen-server/<id>`
 - **Rollen** (System → Rollen): Stift oder Doppelklick öffnet den Editor
   `/system/rollen/<id>`, „Neue Rolle“ `/system/rollen/neu` – aufgebaut
   wie die Kassen-Details: Kopfzeile (zurück, Name, Löschen, vor/zurück
@@ -104,8 +107,8 @@ Verwaltungsoberfläche:
 | ![Rolle löschen](screenshots/role-delete-dialog.png)          |                                                             |
 | **Kassenliste:** nach 2 Spalten sortiert, 2 Filter            | **Kassenliste:** Filtermenü einer Spalte                    |
 | ![Sortiert und gefiltert](screenshots/table-sort-filter.png)  | ![Filtermenü](screenshots/table-filter-menu.png)            |
-| **Kassenliste:** gruppiert nach Filiale › Status              |                                                             |
-| ![Gruppiert](screenshots/table-grouping.png)                  |                                                             |
+| **Kassenliste:** gruppiert nach Filiale › Status              | **Kassen (Server):** gruppiert, Seite 3 mit „Fortsetzung“   |
+| ![Gruppiert](screenshots/table-grouping.png)                  | ![Server gruppiert](screenshots/table-server-grouping.png)  |
 | **Kassen (Server):** Suche, 2 Sortierebenen, Filter           | **Kassen (Server):** Werte werden vom Server geladen        |
 | ![Server-Liste](screenshots/table-server.png)                 | ![Werte laden](screenshots/table-server-values-loading.png) |
 | **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                    |
@@ -180,6 +183,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/composables/useClientListView.ts`                                      | Spalten, Sortierung und Filter der Kassenliste (bleiben beim Wechsel zur Detailseite erhalten)                                                                                                                                            |
 | `src/data/clientApi.ts`                                                     | Dummy-Backend der Server-Liste: `fetchClientsPaged()` (Seite, Sortierung, Filter, Suche) und `fetchClientColumnValues()` (Werte einer Spalte), mit Verzögerung und `AbortSignal`                                                          |
 | `src/composables/useServerClients.ts`, `src/pages/ClientServerListPage.vue` | Server-Liste wie ein `useClients()` einer App: Pagination mit `rowsNumber`, `@request`, Ladezustand, Abbruch des vorigen Requests, Neuladen ab Seite 1 bei Sortierung / Filter / Suche                                                    |
+| `src/components/TableGroupSelect.vue`, `src/components/ClientTableRow.vue`  | „Gruppieren nach“ mit Alle auf- / zuklappen, und eine Zeile einer gruppierten Kassentabelle (Gruppenzeile oder Kasse) für den `#body`-Slot – in beiden Kassenlisten                                                                       |
 | `src/components/AppDialog.vue`, `src/composables/useAppDialog.ts`           | Dialog der App (Titel, Inhalt, Aktionen) und `open()` / `confirm()` / `alert()` für den Aufruf aus dem Code                                                                                                                               |
 | `src/components/LogfileRequestDialog.vue`                                   | Beispiel für einen eigenen Dialog mit Eingaben auf Basis von `AppDialog` (Dateiname-Filter, Datum); gibt die Werte per `@request` zurück                                                                                                  |
 | `src/composables/useRoles.ts`                                               | Rollen für Liste und Detailseite (Kopie der Beispieldaten im Speicher), `saveRole()` und `removeRoles()` (fragt per `AppDialog`, löscht nach Bestätigung)                                                                                 |
@@ -417,14 +421,15 @@ dann „Nach dieser Spalte gruppieren“.
 export const view = createTableView<Client>({
   columns,
   rows: () => clients,
-  groupable: ['status', 'store', 'version']
+  groupable: ['status', 'store', 'version'],
+  groupSums: ['receiptsToday'] // Summe je Gruppe
 })
 view.grouping.groupBy.value = ['store', 'status'] // Filiale › Status
 ```
 
 `view.grouping.group(rows)` macht aus den (sortierten) Zeilen eine flache
 Liste aus Gruppenzeilen (`isGroupRow()`: `key`, `level`, `column`,
-`label`, `rows`) und Datenzeilen; zugeklappte Gruppen fehlen darin. Die
+`label`, `count`, `sums`, `rows`) und Datenzeilen; zugeklappte Gruppen fehlen darin. Die
 Seite zeigt sie mit einem `#body`-Slot (`ClientListPage.vue`):
 
 ```vue
@@ -435,7 +440,7 @@ Seite zeigt sie mit einem `#body`-Slot (`ClientListPage.vue`):
 >
   <template v-if="grouped" #body="props">
     <q-tr v-if="isGroupRow(props.row)" :key="props.key" @click="view.grouping.toggleCollapsed(props.row.key)">
-      <q-td :colspan="props.cols.length">{{ props.row.label }} ({{ props.row.rows.length }})</q-td>
+      <q-td :colspan="props.cols.length">{{ props.row.label }} ({{ props.row.count }})</q-td>
     </q-tr>
     <q-tr v-else :key="props.key" :props="props">…</q-tr>
   </template>
@@ -448,12 +453,51 @@ Seite zeigt sie mit einem `#body`-Slot (`ClientListPage.vue`):
 - `view.rows` ist nach den Gruppierungsspalten vorsortiert (in deren
   Sortierrichtung, falls sortiert), danach nach den übrigen
   Sortierebenen – auch vor/zurück auf der Detailseite folgt den Gruppen.
-- Summen o. Ä. rechnet die Seite aus `row.rows` (hier Σ „Belege heute“).
+- `sums` enthält die Summen der `groupSums`-Spalten; anderes rechnet die
+  Seite aus `row.rows`. Die Demo zeigt die Zeilen mit `ClientTableRow`
+  und die Auswahl mit `<TableGroupSelect :view="view" />`.
 - Gruppiert zeigt die Liste alle Zeilen (keine Seiten), damit keine Gruppe
   auf zwei Seiten zerfällt; ohne Gruppierung gilt wieder die vorige
   Seitengröße.
-- Bei server-seitiger Pagination gruppiert der Server (er liefert die
-  Gruppen mit Anzahl / Summen) – die Gruppierung hier ist für lokale Daten.
+- Zugeklappt ist „alle auf (bzw. mit `allCollapsed` alle zu) außer
+  `toggled`“ – so geht „Alle zuklappen“ auch, wenn die Seite nicht alle
+  Gruppen kennt (Server).
+
+#### Gruppieren mit server-seitiger Pagination
+
+Bei `createTableViewState()` hält die View nur `groupBy` und die
+zugeklappten Gruppen; die Seite schickt sie mit und lädt bei Änderungen neu
+(`useServerClients.ts`):
+
+```ts
+fetchClientsPaged({
+  …,
+  groupBy: view.grouping.groupBy.value, // z. B. ['store', 'status']
+  collapsed: {
+    all: view.grouping.allCollapsed.value,
+    toggled: view.grouping.toggled.value
+  }
+})
+```
+
+Der Server (`clientApi.ts`) sortiert zuerst nach den Gruppierungsspalten
+(`groupedSortOrder()`), baut mit `groupRows()` die flache Liste aus
+Gruppenköpfen und Kassen und blättert in dieser Liste:
+
+- `rowsNumber` zählt Gruppenköpfe und sichtbare Kassen; die Antwort nennt
+  zusätzlich die Zahl der Kassen und Gruppen (Titel, „… · 36 Kassen in 9
+  Gruppen“).
+- Anzahl und Summen eines Gruppenkopfs gelten für alle Treffer der Gruppe,
+  nicht nur für die geladene Seite; die Zeilen der Gruppe schickt der
+  Server nicht mit.
+- Beginnt eine Seite mitten in einer Gruppe, stehen deren Köpfe
+  (`continued: true`, „Fortsetzung“) oben – die Seite hat dann ein paar
+  Zeilen mehr als „Zeilen pro Seite“.
+- Neue Gruppierung → Seite 1; Gruppe auf- / zuklappen → aktuelle Seite
+  neu laden (ist sie danach leer, die letzte Seite).
+- Ob die Tabelle gruppiert darstellt, richtet sich nach den geladenen
+  Zeilen (`entities.some(isGroupRow)`), nicht nach `groupBy` – bis der
+  Server antwortet, steht noch die vorige Seite da.
 
 ## Spaltenlayout in eigenen Seiten
 

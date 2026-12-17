@@ -106,7 +106,7 @@
                   clickable
                   :active="grouped"
                   data-group-toggle
-                  @click="view.grouping?.toggleGroupBy(name)"
+                  @click="view.grouping.toggleGroupBy(name)"
                 >
                   <q-item-section avatar>
                     <q-icon :name="grouped ? 'layers_clear' : 'account_tree'" />
@@ -248,11 +248,9 @@ const sortable = computed(() => props.view.isSortable(name.value))
 const filterable = computed(() => props.view.isFilterable(name.value))
 const level = computed(() => props.view.sortLevel(name.value))
 const filtered = computed(() => name.value in props.view.filters.value)
-const groupable = computed(
-  () => props.view.grouping?.isGroupable(name.value) ?? false
-)
-const grouped = computed(
-  () => props.view.grouping?.groupBy.value.includes(name.value) ?? false
+const groupable = computed(() => props.view.grouping.isGroupable(name.value))
+const grouped = computed(() =>
+  props.view.grouping.groupBy.value.includes(name.value)
 )
 
 const ariaSort = computed(() =>

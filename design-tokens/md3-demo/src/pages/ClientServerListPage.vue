@@ -3,7 +3,7 @@
     <!-- master like "Kassen", but the server pages, sorts and filters
          (dummy backend src/data/clientApi.ts with network delays) -->
     <DetailPane
-      :title="`Kassen (${pagination.rowsNumber})`"
+      :title="`Kassen (${clientCount})`"
       body-class="client-server-list__body"
     >
       <template #actions>
@@ -29,9 +29,10 @@
             :loading="isLoading"
             @click="loadClientsPaged"
           />
+          <TableGroupSelect :view="view" />
           <q-space />
           <span class="text-body-small text-on-surface-variant gt-sm">
-            Seiten, Sortierung und Filter kommen vom Server
+            Seiten, Sortierung, Filter und Gruppen kommen vom Server
           </span>
         </div>
         <TableViewSummary :view="view" />
@@ -42,10 +43,11 @@
         :rows="entities"
         :columns="view.columns"
         :loading="isLoading"
-        row-key="id"
+        :row-key="rowKey"
         flat
         class="client-server-list__table sticky-header-table"
         :rows-per-page-options="[10, 25, 50, 0]"
+        :pagination-label="paginationLabel"
         @request="onRequest"
         @row-click="(_evt: Event, row: Client) => open(row)"
       >
@@ -70,6 +72,17 @@
               @click="view.clearFilters()"
             />
           </div>
+        </template>
+        <!-- grouped: the server sends group headers (count and Σ over all
+             matching clients) and the clients of expanded groups -->
+        <template v-if="grouped" #body="props">
+          <ClientTableRow
+            :key="props.key"
+            :scope="props"
+            :view="view"
+            :list-path="SERVER_LIST_PATH"
+            @open="open"
+          />
         </template>
         <template #body-cell-status="props">
           <q-td :props="props">
@@ -101,17 +114,21 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import ClientTableRow from '@/components/ClientTableRow.vue'
 import DetailPane from '@/components/DetailPane.vue'
 import FullHeightPage from '@/components/FullHeightPage.vue'
+import TableGroupSelect from '@/components/TableGroupSelect.vue'
 import TableHeaderCell from '@/components/TableHeaderCell.vue'
 import TableViewSummary from '@/components/TableViewSummary.vue'
 import {
   SERVER_LIST_PATH,
   useServerClients
 } from '@/composables/useServerClients'
+import { isGroupRow } from '@/composables/useTableView'
+import type { ClientListRow } from '@/data/clientApi'
 import { CLIENT_STATUS } from '@/data/demo'
 import type { Client, ClientStatus } from '@/data/demo'
 
@@ -121,12 +138,24 @@ const {
   isLoading,
   searchQuery,
   entities,
+  clientCount,
+  groupCount,
   pagination,
   view,
   onRequest,
   loadClientsPaged,
   cancelRequest
 } = useServerClients()
+
+// by the loaded rows, not by view.grouping: until the server answers, the
+// table still shows the previous (grouped or ungrouped) page
+const grouped = computed(() => entities.value.some(row => isGroupRow(row)))
+const rowKey = (row: ClientListRow) => (isGroupRow(row) ? row.key : row.id)
+// grouped, the pages count group rows too
+const paginationLabel = (first: number, end: number, total: number) =>
+  grouped.value
+    ? `${first}–${end} von ${total} Zeilen · ${clientCount.value} Kassen in ${groupCount.value} Gruppen`
+    : `${first}–${end} von ${total}`
 
 // search field → query after a short pause (one request, not one per key)
 const searchInput = ref<string | null>(searchQuery.value)

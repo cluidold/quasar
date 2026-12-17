@@ -79,5 +79,6 @@ export const clientListView = createTableView<Client>({
   columns: clientColumns,
   rows: () => clients,
   filterable: ['status', 'store', 'name', 'version', 'lastSeen'],
-  groupable: ['status', 'store', 'name', 'version']
+  groupable: ['status', 'store', 'name', 'version'],
+  groupSums: ['receiptsToday']
 })
