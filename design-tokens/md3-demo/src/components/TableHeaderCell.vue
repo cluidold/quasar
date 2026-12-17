@@ -42,7 +42,7 @@
       <span v-else class="table-header-cell__label">{{ cell.col.label }}</span>
 
       <q-btn
-        v-if="filterable || sortable"
+        v-if="filterable || sortable || groupable"
         flat
         round
         dense
@@ -98,8 +98,32 @@
               </q-item>
             </q-list>
 
-            <template v-if="filterable">
+            <template v-if="groupable">
               <q-separator v-if="sortable" />
+              <q-list>
+                <q-item
+                  v-close-popup
+                  clickable
+                  :active="grouped"
+                  data-group-toggle
+                  @click="view.grouping?.toggleGroupBy(name)"
+                >
+                  <q-item-section avatar>
+                    <q-icon :name="grouped ? 'layers_clear' : 'account_tree'" />
+                  </q-item-section>
+                  <q-item-section>
+                    {{
+                      grouped
+                        ? 'Gruppierung aufheben'
+                        : 'Nach dieser Spalte gruppieren'
+                    }}
+                  </q-item-section>
+                </q-item>
+              </q-list>
+            </template>
+
+            <template v-if="filterable">
+              <q-separator v-if="sortable || groupable" />
               <q-list>
                 <q-item
                   v-close-popup
@@ -224,6 +248,12 @@ const sortable = computed(() => props.view.isSortable(name.value))
 const filterable = computed(() => props.view.isFilterable(name.value))
 const level = computed(() => props.view.sortLevel(name.value))
 const filtered = computed(() => name.value in props.view.filters.value)
+const groupable = computed(
+  () => props.view.grouping?.isGroupable(name.value) ?? false
+)
+const grouped = computed(
+  () => props.view.grouping?.groupBy.value.includes(name.value) ?? false
+)
 
 const ariaSort = computed(() =>
   !level.value ? undefined : level.value.descending ? 'descending' : 'ascending'

@@ -29,6 +29,10 @@ Verwaltungsoberfläche:
   Filtern). Aktive Sortierung und Filter stehen als Chips über der
   Tabelle; sie bleiben beim Wechsel zur Detailseite erhalten, deren
   vor/zurück der sortierten, gefilterten Liste folgt
+- **Kassenliste gruppieren:** „Gruppieren nach“ über der Tabelle (oder
+  „Nach dieser Spalte gruppieren“ im Spaltenmenü) gruppiert nach einer oder
+  mehreren Spalten, z. B. Filiale › Status; Gruppenzeilen zeigen Anzahl und
+  Σ „Belege heute“ und lassen sich auf- und zuklappen (einzeln oder alle)
 - **Kassen (Server)** (Clients → Kassen (Server)): dieselbe Liste mit
   server-seitiger Pagination und Ladezustand (Dummy-Backend mit
   Verzögerung, abbrechbare Requests): Sortierung, Spaltenfilter und Suche
@@ -100,6 +104,8 @@ Verwaltungsoberfläche:
 | ![Rolle löschen](screenshots/role-delete-dialog.png)          |                                                             |
 | **Kassenliste:** nach 2 Spalten sortiert, 2 Filter            | **Kassenliste:** Filtermenü einer Spalte                    |
 | ![Sortiert und gefiltert](screenshots/table-sort-filter.png)  | ![Filtermenü](screenshots/table-filter-menu.png)            |
+| **Kassenliste:** gruppiert nach Filiale › Status              |                                                             |
+| ![Gruppiert](screenshots/table-grouping.png)                  |                                                             |
 | **Kassen (Server):** Suche, 2 Sortierebenen, Filter           | **Kassen (Server):** Werte werden vom Server geladen        |
 | ![Server-Liste](screenshots/table-server.png)                 | ![Werte laden](screenshots/table-server-values-loading.png) |
 | **Einstellungen:** Allgemein (English, Startseite Rollen)     | **Einstellungen:** Suche                                    |
@@ -169,7 +175,7 @@ klassischen `node_modules`-Ordner; Plug'n'Play wird nicht unterstützt.
 | `src/pages/SettingsPage.vue`, `src/components/settings/*.vue`               | Einstellungen: Tabs (in der URL) mit je einer Komponente pro Thema                                                                                                                                                                        |
 | `src/composables/useGeneralSettings.ts`, `src/boot/settings.ts`             | Sprache (Quasar-Sprachpaket, `<html lang>`), Startseite (beim App-Start per `router.beforeEach`) und Navigationsstil (`sections` / `submenus`)                                                                                            |
 | `src/composables/useSearchSettings.ts`                                      | Sucheinstellungen und `matchClient()` / `useClientSearch()` für die Kassenlisten                                                                                                                                                          |
-| `src/composables/useTableView.ts`                                           | Sortieren nach mehreren Spalten und Excel-ähnliche Werte-Filter für eine QTable (`createTableView()`)                                                                                                                                     |
+| `src/composables/useTableView.ts`                                           | Sortieren nach mehreren Spalten, Excel-ähnliche Werte-Filter und Gruppieren nach Spalten (`createTableView()`, `isGroupRow()`)                                                                                                            |
 | `src/components/TableHeaderCell.vue`, `src/components/TableViewSummary.vue` | Spaltenkopf mit Sortierung und Filtermenü (Slot `header-cell`) und die Leiste mit den aktiven Sortierungen / Filtern als Chips                                                                                                            |
 | `src/composables/useClientListView.ts`                                      | Spalten, Sortierung und Filter der Kassenliste (bleiben beim Wechsel zur Detailseite erhalten)                                                                                                                                            |
 | `src/data/clientApi.ts`                                                     | Dummy-Backend der Server-Liste: `fetchClientsPaged()` (Seite, Sortierung, Filter, Suche) und `fetchClientColumnValues()` (Werte einer Spalte), mit Verzögerung und `AbortSignal`                                                          |
@@ -399,6 +405,55 @@ watch(
   zuletzt angefragten Werte werden übernommen.
 - Die Werte einer Spalte sollte der Server unter Berücksichtigung der
   Suche und der Filter der anderen Spalten liefern (wie Excel).
+
+### Gruppieren
+
+`createTableView()` gruppiert auch: `groupable` nennt die Spalten, nach
+denen gruppiert werden darf, `view.grouping.groupBy` (Ref, äußerste Spalte
+zuerst) die aktive Gruppierung. Das Spaltenmenü von `TableHeaderCell` zeigt
+dann „Nach dieser Spalte gruppieren“.
+
+```ts
+export const view = createTableView<Client>({
+  columns,
+  rows: () => clients,
+  groupable: ['status', 'store', 'version']
+})
+view.grouping.groupBy.value = ['store', 'status'] // Filiale › Status
+```
+
+`view.grouping.group(rows)` macht aus den (sortierten) Zeilen eine flache
+Liste aus Gruppenzeilen (`isGroupRow()`: `key`, `level`, `column`,
+`label`, `rows`) und Datenzeilen; zugeklappte Gruppen fehlen darin. Die
+Seite zeigt sie mit einem `#body`-Slot (`ClientListPage.vue`):
+
+```vue
+<q-table
+  :rows="grouped ? view.grouping.group(rows) : rows"
+  :row-key="r => (isGroupRow(r) ? r.key : r.id)"
+  …
+>
+  <template v-if="grouped" #body="props">
+    <q-tr v-if="isGroupRow(props.row)" :key="props.key" @click="view.grouping.toggleCollapsed(props.row.key)">
+      <q-td :colspan="props.cols.length">{{ props.row.label }} ({{ props.row.rows.length }})</q-td>
+    </q-tr>
+    <q-tr v-else :key="props.key" :props="props">…</q-tr>
+  </template>
+</q-table>
+```
+
+- `:key="props.key"` an beiden `q-tr` ist nötig: Vue gibt `v-if` / `v-else`
+  sonst allen Zeilen denselben Schlüssel und vertauscht beim Aktualisieren
+  die Zeilen.
+- `view.rows` ist nach den Gruppierungsspalten vorsortiert (in deren
+  Sortierrichtung, falls sortiert), danach nach den übrigen
+  Sortierebenen – auch vor/zurück auf der Detailseite folgt den Gruppen.
+- Summen o. Ä. rechnet die Seite aus `row.rows` (hier Σ „Belege heute“).
+- Gruppiert zeigt die Liste alle Zeilen (keine Seiten), damit keine Gruppe
+  auf zwei Seiten zerfällt; ohne Gruppierung gilt wieder die vorige
+  Seitengröße.
+- Bei server-seitiger Pagination gruppiert der Server (er liefert die
+  Gruppen mit Anzahl / Summen) – die Gruppierung hier ist für lokale Daten.
 
 ## Spaltenlayout in eigenen Seiten
 
